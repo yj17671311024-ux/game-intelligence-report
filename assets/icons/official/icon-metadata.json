@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-11-27T23:35:53.890Z",
-  "total": 521,
-  "found": 517,
+  "preparedAt": "2026-11-28T23:35:43.720Z",
+  "total": 522,
+  "found": 518,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -1277,6 +1277,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 370316
+    },
+    {
+      "name": "Cozy Repair",
+      "found": true,
+      "initial": "CR",
+      "image": "assets/icons/official/cozy-repair.jpg",
+      "matchedName": "Cozy Repair",
+      "artistName": "Think Different FC.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.fc.electronic.repair.shop.simulator",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 306870
     },
     {
       "name": "Craft Builder: 3D Block World",
