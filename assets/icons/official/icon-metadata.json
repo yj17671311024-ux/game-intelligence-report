@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-11-28T23:35:43.720Z",
-  "total": 522,
-  "found": 518,
+  "preparedAt": "2026-11-29T23:35:45.413Z",
+  "total": 525,
+  "found": 521,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -1011,6 +1011,18 @@
       "score": 274,
       "query": "Chaos Zero Nightmare",
       "bytes": 78349
+    },
+    {
+      "name": "Charades Guess Game — Guessly",
+      "found": true,
+      "initial": "CG",
+      "image": "assets/icons/official/charades-guess-game-guessly.jpg",
+      "matchedName": "Charades Guess Game — Guessly",
+      "artistName": "smak apps",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=io.smakapps.guessly",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 283228
     },
     {
       "name": "Chess - Play and Learn Online",
@@ -4945,6 +4957,18 @@
       "bytes": 211665
     },
     {
+      "name": "Squishy Trade: Dumpling Master",
+      "found": true,
+      "initial": "ST",
+      "image": "assets/icons/official/squishy-trade-dumpling-master.jpg",
+      "matchedName": "Squishy Trade: Dumpling Master",
+      "artistName": "HIGAME Jsc",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.hp.squishy.trade.dumpling.master",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 347249
+    },
+    {
       "name": "Stack Smash",
       "found": false,
       "initial": "SS",
@@ -5010,6 +5034,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 7479
+    },
+    {
+      "name": "Stick Hero: Tower Defense",
+      "found": true,
+      "initial": "SH",
+      "image": "assets/icons/official/stick-hero-tower-defense.jpg",
+      "matchedName": "Stick Hero: Tower Defense",
+      "artistName": "Unicorn Studio Official",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.ht2.stick.hero",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 26232
     },
     {
       "name": "Stormshot",
