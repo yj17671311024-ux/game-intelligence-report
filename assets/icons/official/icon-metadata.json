@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-11-29T23:35:45.413Z",
-  "total": 525,
-  "found": 521,
+  "preparedAt": "2026-11-30T23:35:47.344Z",
+  "total": 527,
+  "found": 523,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2392,6 +2392,18 @@
       "bytes": 6053
     },
     {
+      "name": "Heli Monsters - Giant Hunter",
+      "found": true,
+      "initial": "HM",
+      "image": "assets/icons/official/heli-monsters-giant-hunter.jpg",
+      "matchedName": "Heli Monsters - Giant Hunter",
+      "artistName": "SayGames Ltd",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.heli.monsters",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 151502
+    },
+    {
       "name": "Hero Wars",
       "found": true,
       "initial": "HW",
@@ -3744,6 +3756,19 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 6326
+    },
+    {
+      "name": "Morimens",
+      "found": true,
+      "initial": "M",
+      "image": "assets/icons/official/morimens.jpg",
+      "matchedName": "Morimens",
+      "artistName": "Qookka Entertainment Limited",
+      "sourceUrl": "https://apps.apple.com/us/app/morimens/id6447354150?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 250,
+      "query": "Morimens",
+      "bytes": 85265
     },
     {
       "name": "Mystery Dumpling Blind Box",
