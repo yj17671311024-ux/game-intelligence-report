@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-02T18:28:25.464Z",
-  "total": 529,
-  "found": 525,
+  "preparedAt": "2026-12-03T22:17:25.525Z",
+  "total": 532,
+  "found": 528,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2961,6 +2961,18 @@
       "bytes": 318660
     },
     {
+      "name": "Last Combat: Z Shooter",
+      "found": true,
+      "initial": "LC",
+      "image": "assets/icons/official/last-combat-z-shooter.jpg",
+      "matchedName": "Last Combat: Z Shooter",
+      "artistName": "PIXEL KING PTE. LTD.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.sg.lastaura.army.zombie.shooter",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 527302
+    },
+    {
       "name": "Last Day on Earth: Survival",
       "found": true,
       "initial": "LD",
@@ -3914,6 +3926,19 @@
       "score": 274,
       "query": "Ocean Block Shoot",
       "bytes": 75758
+    },
+    {
+      "name": "OCTOPATH TRAVELER: CotC",
+      "found": true,
+      "initial": "OT",
+      "image": "assets/icons/official/octopath-traveler-cotc.jpg",
+      "matchedName": "OCTOPATH TRAVELER: CotC",
+      "artistName": "NETEASE INTERACTIVE ENTERTAINMENT PTE. LTD",
+      "sourceUrl": "https://apps.apple.com/us/app/octopath-traveler-cotc/id6453476038?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 274,
+      "query": "OCTOPATH TRAVELER: CotC",
+      "bytes": 131484
     },
     {
       "name": "Offline Games - No Wifi Games",
@@ -5290,6 +5315,19 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 289908
+    },
+    {
+      "name": "TFT: Teamfight Tactics",
+      "found": true,
+      "initial": "TT",
+      "image": "assets/icons/official/tft-teamfight-tactics.jpg",
+      "matchedName": "TFT: Teamfight Tactics",
+      "artistName": "Riot Games",
+      "sourceUrl": "https://apps.apple.com/us/app/tft-teamfight-tactics/id1480616748?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 274,
+      "query": "TFT: Teamfight Tactics",
+      "bytes": 95635
     },
     {
       "name": "The Ants: Underground Kingdom",
