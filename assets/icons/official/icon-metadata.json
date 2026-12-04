@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-03T22:17:25.525Z",
-  "total": 532,
-  "found": 528,
+  "preparedAt": "2026-12-04T23:35:47.128Z",
+  "total": 534,
+  "found": 530,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2247,6 +2247,19 @@
       "bytes": 121305
     },
     {
+      "name": "GODZILLA BATTLE LINE",
+      "found": true,
+      "initial": "GB",
+      "image": "assets/icons/official/godzilla-battle-line.jpg",
+      "matchedName": "GODZILLA BATTLE LINE",
+      "artistName": "Toho Co.,Ltd.",
+      "sourceUrl": "https://apps.apple.com/us/app/godzilla-battle-line/id1554240782?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 274,
+      "query": "GODZILLA BATTLE LINE",
+      "bytes": 123262
+    },
+    {
       "name": "GOGO! Blast",
       "found": true,
       "initial": "GB",
@@ -2365,6 +2378,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 100952
+    },
+    {
+      "name": "Happy Tidy Room",
+      "found": true,
+      "initial": "HT",
+      "image": "assets/icons/official/happy-tidy-room.jpg",
+      "matchedName": "Happy Tidy Room",
+      "artistName": "Brave Labs",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=puzzle.happy.tidy.room",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 347979
     },
     {
       "name": "Harry Potter: Puzzles & Spells",
