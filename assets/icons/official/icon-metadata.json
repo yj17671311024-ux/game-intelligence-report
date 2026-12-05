@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-04T23:35:47.128Z",
-  "total": 534,
-  "found": 530,
+  "preparedAt": "2026-12-05T23:35:52.758Z",
+  "total": 536,
+  "found": 532,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -3143,6 +3143,18 @@
       "bytes": 33158
     },
     {
+      "name": "Line Tangle",
+      "found": true,
+      "initial": "LT",
+      "image": "assets/icons/official/line-tangle.jpg",
+      "matchedName": "Line Tangle",
+      "artistName": "BLANKZONET PTE. LTD.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=line.tangle.twist.away.puzzle",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 253042
+    },
+    {
       "name": "Line Tangle: Untangle Puzzle",
       "found": true,
       "initial": "LT",
@@ -4158,6 +4170,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 6313
+    },
+    {
+      "name": "Petit Planet",
+      "found": true,
+      "initial": "PP",
+      "image": "assets/icons/official/petit-planet.jpg",
+      "matchedName": "Petit Planet",
+      "artistName": "COGNOSPHERE PTE. LTD.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.HoYoverse.Planet",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 172647
     },
     {
       "name": "Picture Blast Solitaire",
