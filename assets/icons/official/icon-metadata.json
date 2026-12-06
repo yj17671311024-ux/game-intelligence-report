@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-05T23:35:52.758Z",
-  "total": 536,
-  "found": 532,
+  "preparedAt": "2026-12-06T23:35:47.380Z",
+  "total": 539,
+  "found": 535,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2477,6 +2477,19 @@
       "bytes": 490188
     },
     {
+      "name": "Hole It 3D",
+      "found": true,
+      "initial": "HI",
+      "image": "assets/icons/official/hole-it-3d.jpg",
+      "matchedName": "Hole It 3D",
+      "artistName": "SUPERSONIC STUDIOS LTD",
+      "sourceUrl": "https://apps.apple.com/us/app/hole-it-3d/id6740699102?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 274,
+      "query": "Hole It 3D",
+      "bytes": 43941
+    },
+    {
       "name": "Hole Stars",
       "found": true,
       "initial": "HS",
@@ -4751,6 +4764,18 @@
       "bytes": 213378
     },
     {
+      "name": "Sandy Bus: Masterpiece",
+      "found": true,
+      "initial": "SB",
+      "image": "assets/icons/official/sandy-bus-masterpiece.jpg",
+      "matchedName": "Sandy Bus: Masterpiece",
+      "artistName": "Hyper Surfer Games",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=color.queue.shooter",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 532764
+    },
+    {
       "name": "Save the Girl",
       "found": true,
       "initial": "ST",
@@ -6382,6 +6407,18 @@
       "score": 262,
       "query": "Yarn Loop",
       "bytes": 65631
+    },
+    {
+      "name": "Yarn Sort Craze!",
+      "found": true,
+      "initial": "YS",
+      "image": "assets/icons/official/yarn-sort-craze.jpg",
+      "matchedName": "Yarn Sort Craze!",
+      "artistName": "Brave Labs",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=puzzle.yarn.sort.craze",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 512008
     },
     {
       "name": "You Know: Associations",
