@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-06T23:35:47.380Z",
-  "total": 539,
-  "found": 535,
+  "preparedAt": "2026-12-07T23:35:52.245Z",
+  "total": 542,
+  "found": 538,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -1337,6 +1337,19 @@
       "score": 286,
       "query": "Cube Land Puzzle Game",
       "bytes": 84375
+    },
+    {
+      "name": "Cube Smash - Puzzle Game",
+      "found": true,
+      "initial": "CS",
+      "image": "assets/icons/official/cube-smash-puzzle-game.jpg",
+      "matchedName": "Cube Smash - Puzzle Game",
+      "artistName": "Combo Games",
+      "sourceUrl": "https://apps.apple.com/us/app/cube-smash-puzzle-game/id6786206777?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 286,
+      "query": "Cube Smash - Puzzle Game",
+      "bytes": 79374
     },
     {
       "name": "CubeAway - 3DPuzzle",
@@ -3406,6 +3419,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 311661
+    },
+    {
+      "name": "Mahjong Lite",
+      "found": true,
+      "initial": "ML",
+      "image": "assets/icons/official/mahjong-lite.jpg",
+      "matchedName": "Mahjong Lite",
+      "artistName": "Nebula  Studio",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.nebula.mahjonglite",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 203448
     },
     {
       "name": "Mahjong Master",
@@ -5738,6 +5763,18 @@
       "score": 142,
       "query": "Total Battle",
       "bytes": 92235
+    },
+    {
+      "name": "Total Battle: Strategy Games",
+      "found": true,
+      "initial": "TB",
+      "image": "assets/icons/official/total-battle-strategy-games.jpg",
+      "matchedName": "Total Battle: Strategy Games",
+      "artistName": "Scorewarrior",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.totalbattle",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 623144
     },
     {
       "name": "Tower War - Tactical Conquest",
