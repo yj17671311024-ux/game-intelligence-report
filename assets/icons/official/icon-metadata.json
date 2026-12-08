@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-07T23:35:52.245Z",
-  "total": 542,
-  "found": 538,
+  "preparedAt": "2026-12-08T23:35:49.193Z",
+  "total": 543,
+  "found": 539,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2464,6 +2464,18 @@
       "score": 142,
       "query": "Hero Wars",
       "bytes": 71852
+    },
+    {
+      "name": "Hexa Word - Relaxing Puzzle",
+      "found": true,
+      "initial": "HW",
+      "image": "assets/icons/official/hexa-word-relaxing-puzzle.jpg",
+      "matchedName": "Hexa Word - Relaxing Puzzle",
+      "artistName": "Agave Plus",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.agavegames.hexaword",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 273755
     },
     {
       "name": "Hidden Object Games: Seek It",
