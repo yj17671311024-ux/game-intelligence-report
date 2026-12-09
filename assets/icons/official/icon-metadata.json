@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-08T23:35:49.193Z",
-  "total": 543,
-  "found": 539,
+  "preparedAt": "2026-12-09T17:21:06.058Z",
+  "total": 545,
+  "found": 541,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -5525,6 +5525,18 @@
       "bytes": 7175
     },
     {
+      "name": "Tidy House: Find Objects",
+      "found": true,
+      "initial": "TH",
+      "image": "assets/icons/official/tidy-house-find-objects.jpg",
+      "matchedName": "Tidy House: Find Objects",
+      "artistName": "Shycheese",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=find.tidy.house.sort.puzzle.game",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 556176
+    },
+    {
       "name": "Tidy Room!",
       "found": true,
       "initial": "TR",
@@ -5969,6 +5981,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 7368
+    },
+    {
+      "name": "Viral Streamer: Idle Clicker",
+      "found": true,
+      "initial": "VS",
+      "image": "assets/icons/official/viral-streamer-idle-clicker.jpg",
+      "matchedName": "Viral Streamer: Idle Clicker",
+      "artistName": "CSCMobi Studios",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.cscmobi.livestream.idle.clicker",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 467518
     },
     {
       "name": "Vita Mahjong",
