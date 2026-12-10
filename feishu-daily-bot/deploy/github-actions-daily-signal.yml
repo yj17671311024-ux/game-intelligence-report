@@ -1,0 +1,46 @@
+# 复制到仓库根目录 .github/workflows/daily-signal.yml 即可生效
+# 假设机器人脚本放在仓库的 feishu-daily-bot/ 目录；如果改目录名，同步改下面的 working-directory
+name: 今日信号推送到飞书群
+
+on:
+  schedule:
+    # UTC 01:30 = 北京时间 09:30；GitHub 定时任务可能延迟几分钟
+    - cron: "30 1 * * *"
+  workflow_dispatch: {}   # 也可以在 Actions 页面手动跑一次
+
+concurrency:
+  group: daily-signal
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: feishu-daily-bot
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 推送今日结论（表格卡片 + 产品图标）
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          # 图标需要自建应用上传图片（im:resource），卡片仍走 Webhook 发送
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+        run: python daily_signal_bot.py --mode card --template table --env-file ""
+
+# 说明：
+# - 如果以后要发「今日信号长图」，把上面的 --mode card 改成 --mode both，并：
+#   1) 加 FEISHU_CHAT_ID secret；2) 加一步装中文字体：
+#      run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+# - 仓库 60 天没有新提交时，GitHub 会自动停用定时任务，提交一次即可恢复

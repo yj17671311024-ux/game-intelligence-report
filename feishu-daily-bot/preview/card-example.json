@@ -1,0 +1,390 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "schema": "2.0",
+    "config": {
+      "width_mode": "fill"
+    },
+    "header": {
+      "template": "blue",
+      "title": {
+        "tag": "plain_text",
+        "content": "🎮 游戏情报日报 · 12月10日｜今日结论"
+      }
+    },
+    "body": {
+      "elements": [
+        {
+          "tag": "markdown",
+          "content": "**今日信号 20 条**｜新进 Top30 7 · 上升超过 5 位 6 · 新发行上榜 7\n<font color='grey'>对比 2026-12-09（12/09 07:35 抓取）｜点产品名进商店</font>"
+        },
+        {
+          "tag": "markdown",
+          "content": "**新进 Top30**（7 款）"
+        },
+        {
+          "tag": "table",
+          "page_size": 7,
+          "row_height": "low",
+          "header_style": {
+            "text_align": "left",
+            "text_size": "normal",
+            "background_style": "grey",
+            "text_color": "grey",
+            "bold": true,
+            "lines": 1
+          },
+          "columns": [
+            {
+              "name": "product",
+              "display_name": "产品",
+              "data_type": "lark_md",
+              "width": "46%"
+            },
+            {
+              "name": "family",
+              "display_name": "玩法",
+              "data_type": "text",
+              "width": "36%"
+            },
+            {
+              "name": "change",
+              "display_name": "变化",
+              "data_type": "text",
+              "width": "18%",
+              "horizontal_align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "product": "[Hexa Word - Relaxing Puzzle](https://play.google.com/store/apps/details?id=com.agavegames.hexaword)",
+              "family": "Word / Sudoku / Brain",
+              "change": "#38 → #25"
+            },
+            {
+              "product": "[Block Out!（方块突围）](https://play.google.com/store/apps/details?id=com.grandgames.catblockjam)",
+              "family": "Tile / Block / Woodoku",
+              "change": "#32 → #27"
+            },
+            {
+              "product": "[Puzzles & Chaos（谜题与混沌）](https://play.google.com/store/apps/details?id=com.global.pnck)",
+              "family": "Puzzle + Meta / SLG",
+              "change": "#35 → #27"
+            },
+            {
+              "product": "[Tidy House: Find Objects](https://play.google.com/store/apps/details?id=find.tidy.house.sort.puzzle.game)",
+              "family": "3D Match / Object",
+              "change": "#28"
+            },
+            {
+              "product": "[Draft Showdown](https://play.google.com/store/apps/details?id=com.QuestLab.DraftWar)",
+              "family": "Physics / Logic Puzzle",
+              "change": "#31 → #29"
+            },
+            {
+              "product": "[Puzzles & Conquest](https://play.google.com/store/apps/details?id=com.global.tmslg)",
+              "family": "RPG / 角色收集",
+              "change": "#30"
+            },
+            {
+              "product": "[Raid Rush: Tower Defense TD（突袭塔防）](https://apps.apple.com/us/app/raid-rush-tower-defense-td/id1662335371?uo=2)",
+              "family": "休闲 / 中轻度塔防",
+              "change": "#32 → #30"
+            }
+          ]
+        },
+        {
+          "tag": "markdown",
+          "content": "**上升超过 5 位**（6 款）"
+        },
+        {
+          "tag": "table",
+          "page_size": 6,
+          "row_height": "low",
+          "header_style": {
+            "text_align": "left",
+            "text_size": "normal",
+            "background_style": "grey",
+            "text_color": "grey",
+            "bold": true,
+            "lines": 1
+          },
+          "columns": [
+            {
+              "name": "product",
+              "display_name": "产品",
+              "data_type": "lark_md",
+              "width": "46%"
+            },
+            {
+              "name": "family",
+              "display_name": "玩法",
+              "data_type": "text",
+              "width": "36%"
+            },
+            {
+              "name": "change",
+              "display_name": "变化",
+              "data_type": "text",
+              "width": "18%",
+              "horizontal_align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "product": "[Hexa Word - Relaxing Puzzle](https://play.google.com/store/apps/details?id=com.agavegames.hexaword)",
+              "family": "Word / Sudoku / Brain",
+              "change": "#38 → #25 · ↑13"
+            },
+            {
+              "product": "[Last Light: Wasteland](https://apps.apple.com/us/app/last-light-wasteland/id6754545818?uo=2)",
+              "family": "SLG / 4X / 生存策略",
+              "change": "#70 → #57 · ↑13"
+            },
+            {
+              "product": "[Sea War: Uboat Raid](https://apps.apple.com/us/app/sea-war-uboat-raid/id6447612873?uo=2)",
+              "family": "SLG / 4X / 生存策略",
+              "change": "#47 → #35 · ↑12"
+            },
+            {
+              "product": "[Puzzles & Chaos（谜题与混沌）](https://play.google.com/store/apps/details?id=com.global.pnck)",
+              "family": "Puzzle + Meta / SLG",
+              "change": "#35 → #27 · ↑8"
+            },
+            {
+              "product": "[Lords Mobile: Kingdom Wars](https://apps.apple.com/us/app/lords-mobile-kingdom-wars/id1071976327?uo=2)",
+              "family": "SLG / 4X / 生存策略",
+              "change": "#62 → #54 · ↑8"
+            },
+            {
+              "product": "[Age of Empires Mobile](https://apps.apple.com/us/app/age-of-empires-mobile/id6476261995?uo=2)",
+              "family": "SLG / 4X / 生存策略",
+              "change": "#46 → #40 · ↑6"
+            }
+          ]
+        },
+        {
+          "tag": "markdown",
+          "content": "**新发行上榜**（7 款）"
+        },
+        {
+          "tag": "table",
+          "page_size": 7,
+          "row_height": "low",
+          "header_style": {
+            "text_align": "left",
+            "text_size": "normal",
+            "background_style": "grey",
+            "text_color": "grey",
+            "bold": true,
+            "lines": 1
+          },
+          "columns": [
+            {
+              "name": "product",
+              "display_name": "产品",
+              "data_type": "lark_md",
+              "width": "46%"
+            },
+            {
+              "name": "family",
+              "display_name": "玩法",
+              "data_type": "text",
+              "width": "36%"
+            },
+            {
+              "name": "change",
+              "display_name": "变化",
+              "data_type": "text",
+              "width": "18%",
+              "horizontal_align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "product": "[Mahjong Lite](https://play.google.com/store/apps/details?id=com.nebula.mahjonglite)",
+              "family": "Card / Mahjong / Domino",
+              "change": "#25 · 11 天"
+            },
+            {
+              "product": "[Petit Planet](https://play.google.com/store/apps/details?id=com.HoYoverse.Planet)",
+              "family": "Physics / Logic Puzzle",
+              "change": "#30 · 16 天"
+            },
+            {
+              "product": "[Yarn Sort Craze!](https://play.google.com/store/apps/details?id=puzzle.yarn.sort.craze)",
+              "family": "Sort / Jam / Queue",
+              "change": "#27 · 20 天"
+            },
+            {
+              "product": "[Cozy Repair](https://play.google.com/store/apps/details?id=com.fc.electronic.repair.shop.simulator)",
+              "family": "Physics / Logic Puzzle",
+              "change": "#14 · 24 天"
+            },
+            {
+              "product": "[Tidy House: Find Objects](https://play.google.com/store/apps/details?id=find.tidy.house.sort.puzzle.game)",
+              "family": "3D Match / Object",
+              "change": "#28 · 28 天"
+            },
+            {
+              "product": "[Tidy Room!](https://play.google.com/store/apps/details?id=com.CircleGames.TidyRoom)",
+              "family": "Physics / Logic Puzzle",
+              "change": "#4 · #5 · #29 · 29 天"
+            },
+            {
+              "product": "[Transformers: Eternal War](https://play.google.com/store/apps/details?id=com.wanda.transformers.gg.am)",
+              "family": "RPG / 角色收集",
+              "change": "#16 · #46 · 29 天"
+            }
+          ]
+        },
+        {
+          "tag": "markdown",
+          "content": "**👀 明天继续跟踪**\n· [Amochiroom Puzzle: Room Sort](https://play.google.com/store/apps/details?id=com.gamefactory.roomsort)　<font color='grey'>Sort / Jam / Queue</font>　#1\n· [Castle Busters: Tower Defense](https://apps.apple.com/us/app/castle-busters/id6746328263?uo=2)　<font color='grey'>休闲 / 中轻度塔防</font>　#22\n· [Raid Rush: Tower Defense TD](https://apps.apple.com/us/app/raid-rush-tower-defense-td/id1662335371?uo=2)　<font color='grey'>休闲 / 中轻度塔防</font>　#30 ↑2"
+        },
+        {
+          "tag": "markdown",
+          "content": "**📊 全游戏免费总榜**　[Amochiroom Puzzle: Room Sort](https://play.google.com/store/apps/details?id=com.gamefactory.roomsort)　<font color='grey'>Sort / Jam / Queue</font>　#1"
+        },
+        {
+          "tag": "markdown",
+          "content": "**🧩 Puzzle / 休闲 品类头部**"
+        },
+        {
+          "tag": "table",
+          "page_size": 3,
+          "row_height": "low",
+          "header_style": {
+            "text_align": "left",
+            "text_size": "normal",
+            "background_style": "grey",
+            "text_color": "grey",
+            "bold": true,
+            "lines": 1
+          },
+          "columns": [
+            {
+              "name": "category",
+              "display_name": "品类",
+              "data_type": "text",
+              "width": "34%"
+            },
+            {
+              "name": "product",
+              "display_name": "头部产品",
+              "data_type": "lark_md",
+              "width": "50%"
+            },
+            {
+              "name": "rank",
+              "display_name": "名次",
+              "data_type": "text",
+              "width": "16%",
+              "horizontal_align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "category": "Puzzle 收入头部",
+              "product": "[Gossip Harbor: Merge & Story（中文参考：浪漫餐厅 · Microfun（柠檬微趣））](https://play.google.com/store/apps/details?id=com.mergegames.gossipharbor)",
+              "rank": "#1"
+            },
+            {
+              "category": "Puzzle 免费头部",
+              "product": "[Amochiroom Puzzle: Room Sort（中文参考： · ABF ALPENHOF）](https://play.google.com/store/apps/details?id=com.gamefactory.roomsort)",
+              "rank": "#1"
+            },
+            {
+              "category": "休闲 / 中轻度塔防",
+              "product": "[Castle Busters: Tower Defense（中文参考：城堡破坏者：塔防 · Voodoo）](https://apps.apple.com/us/app/castle-busters/id6746328263?uo=2)",
+              "rank": "#22"
+            }
+          ]
+        },
+        {
+          "tag": "markdown",
+          "content": "**⚔️ 男向 / 策略 品类头部**"
+        },
+        {
+          "tag": "table",
+          "page_size": 5,
+          "row_height": "low",
+          "header_style": {
+            "text_align": "left",
+            "text_size": "normal",
+            "background_style": "grey",
+            "text_color": "grey",
+            "bold": true,
+            "lines": 1
+          },
+          "columns": [
+            {
+              "name": "category",
+              "display_name": "品类",
+              "data_type": "text",
+              "width": "34%"
+            },
+            {
+              "name": "product",
+              "display_name": "头部产品",
+              "data_type": "lark_md",
+              "width": "50%"
+            },
+            {
+              "name": "rank",
+              "display_name": "名次",
+              "data_type": "text",
+              "width": "16%",
+              "horizontal_align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "category": "休闲策略 / 轻 SLG 入口",
+              "product": "[Last War: Survival Game（中文参考：最后战争：生存游戏 · FirstFun / FunFly）](https://play.google.com/store/apps/details?id=com.fun.lastwar.gp)",
+              "rank": "#5"
+            },
+            {
+              "category": "核心 RPG 主线",
+              "product": "[RAID: Shadow Legends（中文参考：突袭：暗影传说 · Plarium）](https://play.google.com/store/apps/details?id=com.plarium.raidlegends)",
+              "rank": "#1"
+            },
+            {
+              "category": "放置 RPG 补充",
+              "product": "[Butcher Hero: Idle RPG Games（中文参考： · MULTICAST GAMES）](https://play.google.com/store/apps/details?id=com.multicastgames.butcher)",
+              "rank": "#4"
+            },
+            {
+              "category": "重度塔防 / 策略塔防",
+              "product": "[Age of Origins（中文参考：起源时代 · CamelStudio）](https://play.google.com/store/apps/details?id=com.camelgames.aoz)",
+              "rank": "#23"
+            },
+            {
+              "category": "SLG / Strategy 主线",
+              "product": "[Kingshot（中文参考：王国射击 · Century Games（世纪游戏））](https://play.google.com/store/apps/details?id=com.run.tower.defense)",
+              "rank": "#1"
+            }
+          ]
+        },
+        {
+          "tag": "markdown",
+          "content": "<font color='grey'>📄 [打开完整日报（今日结论）](https://yj17671311024-ux.github.io/game-intelligence-report/#summary)　🕘 生成于 2026-12-10 17:37</font>"
+        },
+        {
+          "tag": "button",
+          "type": "primary_filled",
+          "text": {
+            "tag": "plain_text",
+            "content": "打开完整日报"
+          },
+          "behaviors": [
+            {
+              "type": "open_url",
+              "default_url": "https://yj17671311024-ux.github.io/game-intelligence-report/#summary"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
