@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-09T17:21:06.058Z",
-  "total": 545,
-  "found": 541,
+  "preparedAt": "2026-12-11T17:05:35.577Z",
+  "total": 547,
+  "found": 543,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2601,6 +2601,19 @@
       "bytes": 77519
     },
     {
+      "name": "Horde Rush",
+      "found": true,
+      "initial": "HR",
+      "image": "assets/icons/official/horde-rush.jpg",
+      "matchedName": "Horde Rush",
+      "artistName": "Lava Labs Oyun Yazılım ve Pazarlama Anonim Şirketi",
+      "sourceUrl": "https://apps.apple.com/us/app/horde-rush/id6826324220?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 262,
+      "query": "Horde Rush",
+      "bytes": 24655
+    },
+    {
       "name": "Hotel Legacy: Merge Game",
       "found": true,
       "initial": "HL",
@@ -4690,6 +4703,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 393557
+    },
+    {
+      "name": "Rope Sort: Color Sort Puzzle",
+      "found": true,
+      "initial": "RS",
+      "image": "assets/icons/official/rope-sort-color-sort-puzzle.jpg",
+      "matchedName": "Rope Sort: Color Sort Puzzle",
+      "artistName": "Nebula  Studio",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.nebula.ropesort",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 289543
     },
     {
       "name": "Rope Sort!",
