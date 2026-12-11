@@ -2,8 +2,9 @@ name: 今日信号推送到飞书群
 
 on:
   schedule:
-    # UTC 01:30 = 北京时间 09:30；GitHub 定时任务可能延迟几分钟
-    - cron: "30 1 * * *"
+    - cron: "30 1 * * *"   # UTC 01:30 = 北京时间 09:30（主）
+    - cron: "0 2 * * *"    # 北京时间 10:00（兜底）
+    - cron: "30 2 * * *"   # 北京时间 10:30（兜底）
   workflow_dispatch: {}
 
 concurrency:
@@ -14,21 +15,41 @@ jobs:
   push:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         working-directory: feishu-daily-bot
 
     steps:
+      - name: 今天是否已经发过
+        id: check
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          sent=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/daily-signal.yml/runs?per_page=50" \
+            | jq --arg d "$today" '[.workflow_runs[] | select(.conclusion == "success" and (.created_at | startswith($d)))] | length')
+          echo "today_sent=$sent" >> "$GITHUB_OUTPUT"
+          echo "UTC 日期=$today，今天已成功运行=$sent"
+
       - uses: actions/checkout@v4
+        if: steps.check.outputs.today_sent == '0'
 
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.today_sent == '0'
         with:
           python-version: "3.12"
 
       - name: 安装依赖
+        if: steps.check.outputs.today_sent == '0'
         run: pip install -r requirements.txt
 
       - name: 推送今日结论（表格卡片 + 产品图标）
+        if: steps.check.outputs.today_sent == '0'
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
           FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
