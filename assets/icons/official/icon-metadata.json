@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-11T17:05:35.577Z",
-  "total": 547,
-  "found": 543,
+  "preparedAt": "2026-12-12T16:02:31.779Z",
+  "total": 548,
+  "found": 544,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -3517,6 +3517,18 @@
       "score": 262,
       "query": "Marble Sort!",
       "bytes": 56132
+    },
+    {
+      "name": "Marvel Contest of Champions",
+      "found": true,
+      "initial": "MC",
+      "image": "assets/icons/official/marvel-contest-of-champions.jpg",
+      "matchedName": "Marvel Contest of Champions",
+      "artistName": "Kabam Games, Inc.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.kabam.marvelbattle",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 91319
     },
     {
       "name": "MARVEL Future Fight",
