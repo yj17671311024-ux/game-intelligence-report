@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-12T16:02:31.779Z",
-  "total": 548,
-  "found": 544,
+  "preparedAt": "2026-12-13T16:39:47.714Z",
+  "total": 550,
+  "found": 546,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -3919,6 +3919,18 @@
       "bytes": 85265
     },
     {
+      "name": "My KeyCap — ASMR Clicker",
+      "found": true,
+      "initial": "MK",
+      "image": "assets/icons/official/my-keycap-asmr-clicker.jpg",
+      "matchedName": "My KeyCap — ASMR Clicker",
+      "artistName": "SayGames Ltd",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.playstrom.keycap",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 85612
+    },
+    {
       "name": "Mystery Dumpling Blind Box",
       "found": true,
       "initial": "MD",
@@ -5032,6 +5044,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 496466
+    },
+    {
+      "name": "Silver Palace",
+      "found": true,
+      "initial": "SP",
+      "image": "assets/icons/official/silver-palace.jpg",
+      "matchedName": "Silver Palace",
+      "artistName": "Elementa Games",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.elementagames.silverpalace.google",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 461614
     },
     {
       "name": "SimCity BuildIt",
