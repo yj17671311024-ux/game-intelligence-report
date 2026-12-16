@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-16T02:44:06.685Z",
-  "total": 551,
-  "found": 547,
+  "preparedAt": "2026-12-16T23:35:53.717Z",
+  "total": 553,
+  "found": 549,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -807,6 +807,18 @@
       "score": 274,
       "query": "Bus Traffic Fever",
       "bytes": 60682
+    },
+    {
+      "name": "Business World: Poor to Rich",
+      "found": true,
+      "initial": "BW",
+      "image": "assets/icons/official/business-world-poor-to-rich.jpg",
+      "matchedName": "Business World: Poor to Rich",
+      "artistName": "Appodeal Accelerator Labs",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=games.redbricks.businessworld",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 365674
     },
     {
       "name": "Butcher hero: hook'n'chew RPG",
@@ -4257,6 +4269,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 6313
+    },
+    {
+      "name": "Payback 3",
+      "found": true,
+      "initial": "P",
+      "image": "assets/icons/official/payback-3.jpg",
+      "matchedName": "Payback 3",
+      "artistName": "Apex Designs Games LLP",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=net.apex_designs.pb3",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 511985
     },
     {
       "name": "Petit Planet",
