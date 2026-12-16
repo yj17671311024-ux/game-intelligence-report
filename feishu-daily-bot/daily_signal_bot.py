@@ -169,6 +169,8 @@ class Product:
     icon_url: str = ""           # 图标 URL（优先日报站点自带 assets）
     icon_url_fallback: str = ""  # 备选图标 URL（快照里的商店图标）
     store_genre: str = ""        # 商店官方分类（榜单默认玩法校准用）
+    rank: int = 0                # 榜单名次（仅榜单行使用）
+    delta: str = ""              # 名次变化文案，如「↑3」「持平」「新进Top30」
 
 
 @dataclass
@@ -210,6 +212,7 @@ class Signals:
     page_date: str
     summary_sub: str = ""                        # 「今日结论」的副标题
     cards: list[InsightCard] = field(default_factory=list)
+    charts: dict[str, list[Product]] = field(default_factory=dict)  # Puzzle 榜原始行（gpPuzzleGross/gpPuzzleFree/iosPuzzleGross）
 
     @property
     def total(self) -> int:
@@ -430,43 +433,55 @@ def _display_family(product) -> str:
     return family or "—"
 
 
-def _audience(product) -> str:
-    """按玩法族群判断产品属于 Puzzle/休闲 还是 男向/策略（用于分群发送）。
+# ── 分群规则（2026-12-16 收紧）────────────────────────────────────────────
+# Puzzle 专群 = 严格 Puzzle 机制类：
+#   物理/逻辑解谜、排序/分类、方块/拼图、文字/数独、拼图/像素、路径/逃脱、找物、
+#   卡牌/麻将、螺丝/硬件、黑洞/收集，以及商店分类为「解谜/棋盘/卡牌/文字/问答/拼图/分类/排序/益智」的产品。
+# 明确不算 Puzzle（只进全量群）：Merge/Story/Cook、Match-3/Blast、3D Match、ASMR/Unbox、休闲/塔防。
+# 男向/策略群（预留）：SLG / RPG / 放置 / 重度塔防 / 休闲策略 / Puzzle+Meta 混合 / 策略 / 角色扮演 / 动作 / 模拟。
+_PUZZLE_FAMILIES = {
+    "Physics / Logic Puzzle", "Sort / Jam / Queue", "Tile / Block / Woodoku",
+    "Word / Sudoku / Brain", "Jigsaw / Pixel / Art", "Traffic / Route / Escape",
+    "Hidden Object / Search", "Card / Mahjong / Domino", "Screw / Pin / Hardware",
+    "Hole / Collect / Clean-up",
+}
+_PUZZLE_LABEL_TOKENS = ("解谜", "棋盘", "卡牌", "文字", "问答", "拼图", "分类", "排序", "益智", "找物")
+_MALE_FAMILIES = {
+    "SLG / 4X / 生存策略", "RPG / 角色收集", "放置 RPG / Idle", "重度塔防 / 策略塔防",
+    "休闲策略 / 轻 SLG 入口", "Puzzle + Meta / SLG",
+}
+_MALE_TOKENS = ("策略", "角色扮演", "动作", "模拟", "射击", "战争", "竞技", "竞速", "体育", "博彩")
 
-    用 _display_family：榜单默认玩法（SLG/4X/生存策略、Physics/Logic Puzzle）先换成商店分类再判断，
-    否则像 Silver Palace（商店分类：角色扮演，日报兜底成 Physics/Logic Puzzle）会被错分到 Puzzle 群。
-    """
-    family = (_display_family(product) or "").strip()
-    if family.startswith("Puzzle"):
+
+def _audience_of_family(family: str) -> str:
+    """把玩法标签分成 puzzle（严格机制类）/ male（男向策略）/ all（只进全量群）。"""
+    fam = (family or "").strip()
+    if not fam or fam == "—":
+        return "all"
+    if fam in _PUZZLE_FAMILIES:
         return "puzzle"
-    for keyword in ("SLG", "4X", "生存策略", "RPG", "角色收集", "放置", "Idle",
-                    "重度塔防", "策略塔防", "男向"):
-        if keyword in family:
-            return "male"
-    for keyword in ("Puzzle", "Sort", "Jam", "Queue", "Tile", "Block", "Woodoku", "Merge",
-                    "Match", "Word", "Sudoku", "Jigsaw", "Card", "Mahjong", "Domino",
-                    "Hidden Object", "3D Match", "Hole", "Collect", "Clean-up", "Traffic",
-                    "Route", "Escape", "Screw", "Pin", "Hardware", "休闲"):
-        if keyword in family:
-            return "puzzle"
-    # 生成器用商店官方分类回填的玩法（如「策略 / 模拟」「解谜 / 动作」「角色扮演 / 策略」「休闲」）：
-    # 按第一个分类判断归属，避免这些产品在分群时被漏掉
-    first = re.split(r"\s*[/／]\s*", family)[0]
-    if any(k in first for k in ("策略", "角色扮演", "动作", "模拟", "射击", "战争",
-                                "竞技", "竞速", "体育", "博彩")):
+    if fam in _MALE_FAMILIES:
         return "male"
-    if any(k in first for k in ("解谜", "休闲", "棋盘", "卡牌", "文字", "问答", "拼图",
-                                "合并", "分类", "排序", "消除", "音乐", "教育", "家庭",
-                                "儿童", "娱乐", "冒险", "街机")):
+    tokens = [t.strip() for t in re.split(r"[/／]", fam) if t.strip()]
+    if any(any(k in t for k in _PUZZLE_LABEL_TOKENS) for t in tokens):
         return "puzzle"
-    return "all"  # 判断不了的只进全量群（如「待归类」）
+    first = tokens[0] if tokens else fam
+    if any(k in first for k in _MALE_TOKENS):
+        return "male"
+    return "all"
+
+
+def _audience(product) -> str:
+    """产品属于哪个专群：puzzle（严格 Puzzle 机制）/ male（男向策略）/ all（只进全量群）。"""
+    return _audience_of_family(_display_family(product))
 
 
 def parse_signals(html_text: str, base_url: str = "") -> Signals:
     from lxml import html as lxml_html
 
     doc = lxml_html.fromstring(html_text)
-    store_index = _build_product_index(_extract_snapshot(html_text))
+    snapshot = _extract_snapshot(html_text)
+    store_index = _build_product_index(snapshot)
     icon_map = _extract_icon_map(html_text)
     icon_keys = sorted(icon_map, key=len, reverse=True)
 
@@ -613,9 +628,29 @@ def parse_signals(html_text: str, base_url: str = "") -> Signals:
         if page_date:
             break
 
+    # Puzzle 榜原始行（用于 Puzzle 专群的「榜单 Top10」卡片）
+    charts: dict[str, list[Product]] = {}
+    for chart_key in ("gpPuzzleGross", "gpPuzzleFree", "iosPuzzleGross"):
+        items: list[Product] = []
+        for row in (snapshot.get(chart_key) or {}).get("rows") or []:
+            name = (row.get("name") or "").strip()
+            if not name:
+                continue
+            meta = _product_meta(name, store_index)
+            icon_url, icon_alt = resolve_icon(name, meta.get("icon", ""))
+            items.append(Product(
+                name=name, studio=meta.get("developer", ""),
+                store_url=meta.get("url", ""),
+                family=(row.get("family") or "").strip(),
+                developer=meta.get("developer", ""),
+                icon_url=icon_url, icon_url_fallback=icon_alt,
+                rank=int(row.get("rank") or 0), delta=(row.get("delta") or "").strip(),
+            ))
+        charts[chart_key] = items
+
     return Signals(heading=heading, sub=sub, groups=groups,
                    page_title=page_title, page_date=page_date,
-                   summary_sub=summary_sub, cards=cards)
+                   summary_sub=summary_sub, cards=cards, charts=charts)
 
 
 # --------------------------------------------------------------------------
@@ -1036,8 +1071,10 @@ def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
 
     if filtered:
         cards = buckets[view]
+        if view == "puzzle":  # Puzzle 专群的榜单信息由第二张「Puzzle 榜单 Top10」卡承担，这里不再放品类头部
+            cards = []
         if cards:
-            title = "🧩 Puzzle / 休闲 品类头部" if view == "puzzle" else "⚔️ 男向 / 策略 品类头部"
+            title = "🧩 Puzzle 品类头部" if view == "puzzle" else "⚔️ 男向 / 策略 品类头部"
             elements.append(_md(f"**{title}**"))
             elements.append(_segment_rows(cards, icons, segment_columns, row_height))
     else:
@@ -1071,6 +1108,289 @@ def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
         "config": {"width_mode": "fill"},
         "header": {"template": template,
                    "title": {"tag": "plain_text", "content": header_title}},
+        "body": {"elements": elements},
+    }
+
+
+BOARD_COLUMNS = [
+    {"name": "product", "display_name": "产品", "data_type": "lark_md", "width": "48%"},
+    {"name": "family", "display_name": "玩法", "data_type": "text", "width": "30%"},
+    {"name": "change", "display_name": "名次", "data_type": "text", "width": "22%",
+     "horizontal_align": "right"},
+]
+BOARD_COLUMNS_ICON = [
+    {"name": "icon", "display_name": "图标", "data_type": "markdown", "width": "10%",
+     "horizontal_align": "center"},
+    {"name": "product", "display_name": "产品", "data_type": "lark_md", "width": "44%"},
+    {"name": "family", "display_name": "玩法", "data_type": "text", "width": "28%"},
+    {"name": "change", "display_name": "名次", "data_type": "text", "width": "18%",
+     "horizontal_align": "right"},
+]
+MECH_COLUMNS = [
+    {"name": "mech", "display_name": "机制", "data_type": "lark_md", "width": "22%"},
+    {"name": "tops", "display_name": "头部产品", "data_type": "lark_md", "width": "48%"},
+    {"name": "rank", "display_name": "名次变化", "data_type": "text", "width": "30%"},
+]
+MECH_COLUMNS_ICON = [
+    {"name": "icon", "display_name": "图标", "data_type": "markdown", "width": "9%",
+     "horizontal_align": "center"},
+    {"name": "mech", "display_name": "机制", "data_type": "lark_md", "width": "19%"},
+    {"name": "tops", "display_name": "头部产品", "data_type": "lark_md", "width": "46%"},
+    {"name": "rank", "display_name": "名次变化", "data_type": "text", "width": "26%"},
+]
+_PUZZLE_CHARTS = (
+    ("gpPuzzleGross", "Google Play Puzzle 收入榜 Top10", "GP收入"),
+    ("gpPuzzleFree", "Google Play Puzzle 免费榜 Top10", "GP免费"),
+    ("iosPuzzleGross", "iOS Puzzle 收入榜 Top10", "iOS"),
+)
+_FAMILY_SHORT = {
+    "Physics / Logic Puzzle": "物理 / 逻辑",
+    "Sort / Jam / Queue": "排序 / 分类",
+    "Tile / Block / Woodoku": "方块 / 拼图",
+    "Word / Sudoku / Brain": "文字 / 数独",
+    "Jigsaw / Pixel / Art": "拼图 / 像素",
+    "Traffic / Route / Escape": "路径 / 逃脱",
+    "Hidden Object / Search": "找物",
+    "Card / Mahjong / Domino": "卡牌 / 麻将",
+    "Screw / Pin / Hardware": "螺丝 / 硬件",
+    "Hole / Collect / Clean-up": "黑洞 / 收集",
+}
+_SIGNAL_KIND_ORDER = ("新进", "上升", "新发行")
+
+
+def _mech_key(family: str) -> str:
+    """机制分组归一：商店分类的「解谜 / 休闲」「解谜 / 动作」并到「解谜」。"""
+    fam = (family or "").strip()
+    if fam.startswith("解谜"):
+        return "解谜"
+    return _FAMILY_SHORT.get(fam, fam)
+
+
+def _delta_text(delta: str) -> str:
+    d = (delta or "").strip()
+    if not d or d == "持平":
+        return "—"
+    if "新进" in d:
+        return "新进"
+    return d
+
+
+def _signal_kind(title: str) -> str:
+    if "新进" in title:
+        return "新进"
+    if "上升" in title:
+        return "上升"
+    if "新发行" in title:
+        return "新发行"
+    return title
+
+
+def _delta_num(text: str) -> int:
+    m = re.search(r"↑\s*(\d+)", text or "")
+    return int(m.group(1)) if m else 0
+
+
+def _kind_rank(kind: str) -> int:
+    return _SIGNAL_KIND_ORDER.index(kind) if kind in _SIGNAL_KIND_ORDER else 9
+
+
+def _puzzle_signal_rows(signals: Signals) -> list[dict]:
+    """严格 Puzzle 信号：按产品去重，类型优先级 新进 → 上升(幅度降序) → 新发行。"""
+    entries: dict[str, dict] = {}
+    for group in signals.groups:
+        kind = _signal_kind(group.title)
+        for product in group.products:
+            if _audience(product) != "puzzle":
+                continue
+            entry = entries.setdefault(product.name, {"product": product, "kinds": [], "change": ""})
+            if kind not in entry["kinds"]:
+                entry["kinds"].append(kind)
+            if not entry["change"]:
+                entry["change"] = _compact_evidence(product.evidence)
+    rows = []
+    for entry in entries.values():
+        entry["kinds"].sort(key=_kind_rank)
+        entry["primary"] = entry["kinds"][0]
+        rows.append(entry)
+    rows.sort(key=lambda r: (_kind_rank(r["primary"]),
+                             -_delta_num(r["change"]) if r["primary"] == "上升" else 0))
+    return rows
+
+
+def build_puzzle_daily_card(signals: Signals, report_url: str, footer_note: str = "",
+                            icons: dict[str, str] | None = None) -> dict:
+    """Puzzle 专群单卡（最多 5 张表）：
+    ① 变动较大的 Puzzle 产品（信号去重，按新进/上升幅度/新发行排序）
+    ② Google Play Puzzle 收入榜 Top10 ③ Google Play Puzzle 免费榜 Top10 ④ iOS Puzzle 收入榜 Top10
+    ⑤ 各机制头部与排名变化（三榜合并，每机制取排名最好的 2 款）
+    + 明日跟踪 / 全榜 Puzzle 文字行。
+    """
+    date_label = _month_day(signals.page_date)
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    row_height = "auto" if icons else "low"
+    p_columns = PRODUCT_COLUMNS_ICON if icons else PRODUCT_COLUMNS
+    b_columns = BOARD_COLUMNS_ICON if icons else BOARD_COLUMNS
+
+    signal_rows = _puzzle_signal_rows(signals)
+    kind_counts = {k: 0 for k in _SIGNAL_KIND_ORDER}
+    for r in signal_rows:
+        if r["primary"] in kind_counts:
+            kind_counts[r["primary"]] += 1
+
+    chart_rows: list[tuple[str, str, list[Product]]] = []
+    for key, title, tag in _PUZZLE_CHARTS:
+        rows = [p for p in signals.charts.get(key, []) if p.rank and _audience(p) == "puzzle"]
+        rows.sort(key=lambda p: p.rank)
+        chart_rows.append((title, tag, rows))
+    total_board = len({p.name for _t, _tag, rows in chart_rows for p in rows})
+
+    # 各机制：三榜合并；同名产品取排名最好的那条；每机制取 Top2
+    mech: dict[str, dict[str, dict]] = {}
+    for key, _title, tag in _PUZZLE_CHARTS:
+        for p in [x for x in signals.charts.get(key, []) if x.rank and _audience(x) == "puzzle"]:
+            short = _mech_key(_display_family(p))
+            bucket = mech.setdefault(short, {})
+            cur = bucket.get(p.name)
+            if cur is None or p.rank < cur["product"].rank:
+                bucket[p.name] = {"product": p, "tag": tag}
+    mech_rows = []
+    for short, best in mech.items():
+        tops = sorted(best.values(), key=lambda it: it["product"].rank)[:2]
+        mech_rows.append((short, len(best), tops))
+    mech_rows.sort(key=lambda r: -r[1])
+
+    elements: list[dict] = []
+    summary = (f"**Puzzle 侧信号 {len(signal_rows)} 款**（新进 {kind_counts['新进']} · 上升 {kind_counts['上升']}"
+               f" · 新发行 {kind_counts['新发行']}）｜**三榜严格 Puzzle {total_board} 款**")
+    sub = _sub_short(signals.sub)
+    summary += (f"\n<font color='grey'>{_md_escape(sub) if sub else ''}｜"
+                "已剔除 Merge、Match-3、3D 匹配、Puzzle+Meta 混合、休闲、塔防</font>")
+    elements.append(_md(summary))
+
+    # ① 变动较大的 Puzzle 产品
+    if signal_rows:
+        elements.append(_md("**🚀 变动较大的 Puzzle 产品**（新进 / 上升 / 新发行，按变动幅度排）"))
+        rows = []
+        for entry in signal_rows[:10]:
+            p = entry["product"]
+            kinds = " / ".join(entry["kinds"])
+            change = f"{kinds} · {entry['change']}" if entry["change"] else kinds
+            row = {
+                "product": _product_cell(p.name, p.cn_name, p.store_url),
+                "family": _md_escape(_display_family(p)),
+                "change": change,
+            }
+            if icons is not None:
+                row["icon"] = _icon_cell(icons, p.name)
+            rows.append(row)
+        elements.append(_feishu_table(p_columns, rows, row_height=row_height))
+        if len(signal_rows) > 10:
+            elements.append(_md(f"<font color='grey'>…另有 {len(signal_rows) - 10} 款 Puzzle 信号，见完整日报</font>"))
+
+    # ②③④ 三张榜：卡片里只放 Top3，第 4-10 名折叠展开（点开再看，避免卡片太长）
+    for title, _tag, rows in chart_rows:
+        if not rows:
+            continue
+        elements.append(_md(f"**📊 {title}**"))
+        trows = []
+        for p in rows[:3]:
+            row = {
+                "product": _product_cell(p.name, "", p.store_url),
+                "family": _md_escape(_display_family(p)),
+                "change": f"#{p.rank} {_delta_text(p.delta)}".strip(),
+            }
+            if icons is not None:
+                row["icon"] = _icon_cell(icons, p.name)
+            trows.append(row)
+        elements.append(_feishu_table(b_columns, trows, row_height=row_height))
+        rest = rows[3:10]
+        if rest:
+            short_title = title.replace(" Top10", "")
+            lines = []
+            for idx, p in enumerate(rest, start=4):
+                lines.append(
+                    f"{idx}. {_product_link(p.name, p.store_url)}　"
+                    f"<font color='grey'>{_md_escape(_display_family(p))} · "
+                    f"#{p.rank} {_delta_text(p.delta)}</font>"
+                )
+            elements.append({
+                "tag": "collapsible_panel",
+                "expanded": False,
+                "header": {
+                    "title": {"tag": "markdown",
+                              "content": f"**展开 {short_title} 第 4–10 名（{len(rest)} 款）**"},
+                    "vertical_align": "center",
+                    "icon": {"tag": "standard_icon", "token": "down-small-ccm_outlined",
+                             "color": "", "size": "16px 16px"},
+                    "icon_position": "right",
+                    "icon_expanded_angle": -180,
+                },
+                "border": {"color": "grey", "corner_radius": "5px"},
+                "vertical_spacing": "8px",
+                "padding": "8px 8px 8px 8px",
+                "elements": [{"tag": "markdown", "content": "\n".join(lines)}],
+            })
+
+    # ⑤ 各机制头部与排名变化：一行一个机制，图标 + 头部产品 + 名次变化，次席放小字
+    if mech_rows:
+        elements.append(_md("**🧩 各机制头部与排名变化**（三榜合并，每机制取排名最好的 2 款）"))
+        m_columns = MECH_COLUMNS_ICON if icons else MECH_COLUMNS
+        mrows = []
+        for short, count, tops in mech_rows[:10]:
+            first = tops[0]
+            p0 = first["product"]
+            tops_cell = _product_link(p0.name, p0.store_url)
+            if len(tops) > 1:
+                p2 = tops[1]["product"]
+                tops_cell += (f"\n<font color='grey'>次席：{_product_link(p2.name, p2.store_url)} "
+                              f"#{p2.rank} {_delta_text(p2.delta)} · {tops[1]['tag']}</font>")
+            row = {
+                "mech": f"**{_md_escape(short)}**\n<font color='grey'>{count} 款</font>",
+                "tops": tops_cell,
+                "rank": f"#{p0.rank} {_delta_text(p0.delta)} · {first['tag']}",
+            }
+            if icons is not None:
+                row["icon"] = _icon_cell(icons, p0.name)
+            mrows.append(row)
+        elements.append(_feishu_table(m_columns, mrows, row_height=row_height))
+
+    # 明日跟踪 + 全榜 Puzzle（文字行）
+    extras: list[str] = []
+    tm = [p for p in (signals.tomorrow.products if signals.tomorrow else []) if _audience(p) == "puzzle"]
+    if tm:
+        extras.append("**👀 明日跟踪**　" + "｜".join(
+            f"{_product_link(p.name, p.store_url)} "
+            f"<font color='grey'>{_md_escape(_display_family(p))} {_compact_rank(p.ranks)}</font>".strip()
+            for p in tm[:5]))
+    radar = []
+    for card_item in signals.segments:
+        if _segment_of(card_item) != "all":
+            continue
+        for p in card_item.products:
+            if _audience(p) == "puzzle":
+                radar.append(f"{_product_link(p.name, p.store_url)} "
+                             f"<font color='grey'>{_md_escape(_display_family(p))}</font>")
+    if radar:
+        extras.append("**📊 全游戏免费总榜里的 Puzzle**　" + "｜".join(radar[:3]))
+    if extras:
+        elements.append(_md("\n".join(extras)))
+
+    elements.append(_md(
+        f"<font color='grey'>📄 [打开完整日报（今日结论）]({report_url}#summary)　🕘 生成于 {stamp}</font>"
+    ))
+    if footer_note:
+        elements.append(_md(footer_note))
+    elements.append({
+        "tag": "button",
+        "type": "primary_filled",
+        "text": {"tag": "plain_text", "content": "打开完整日报"},
+        "behaviors": [{"type": "open_url", "default_url": f"{report_url}#summary"}],
+    })
+    return {
+        "schema": "2.0",
+        "config": {"width_mode": "fill"},
+        "header": {"template": "turquoise",
+                   "title": {"tag": "plain_text", "content": f"🧩 Puzzle 日报 · {date_label}｜信号 · 榜单 · 机制"}},
         "body": {"elements": elements},
     }
 
@@ -1658,6 +1978,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--chat-id", default=os.environ.get("FEISHU_CHAT_ID", ""))
     parser.add_argument("--no-genre-fix", action="store_true",
                         help="不校准「榜单默认玩法」（默认会用商店分类替换 SLG/4X/生存策略、Physics/Logic Puzzle 这两个兜底值）")
+    parser.add_argument("--no-board", action="store_true",
+                        help="Puzzle 群不附「Puzzle 榜单 Top10」第二张卡（默认附）")
     parser.add_argument("--no-icons", action="store_true",
                         help="表格里不加产品图标（默认配了自建应用就会加；图标需先上传拿 image_key）")
     parser.add_argument("--max-per-group", type=int, default=3,
@@ -1759,26 +2081,34 @@ def main(argv: Iterable[str] | None = None) -> int:
                 products.extend(signals.tomorrow.products[:5])
             for card in signals.segments:
                 products.extend(card.products[:1])
+            for chart_rows in signals.charts.values():  # Puzzle 榜单卡要用到的图标
+                products.extend([p for p in chart_rows if _audience(p) == "puzzle"])
             icons = upload_icon_images(token, products, out_dir / ".icons")
             log(f"      已上传 {len(icons)} 个产品图标")
 
-    cards: dict[str, dict] = {}
+    cards: dict[str, list[dict]] = {}
 
-    def card_for(view: str) -> dict:
+    def cards_for(view: str) -> list[dict]:
         if view not in cards:
-            cards[view] = build_card(
-                signals, base_url, max_per_group=args.max_per_group,
-                footer_note=args.footer_note, template=args.template,
-                icons=icons, view=view,
-            )
+            if view == "puzzle" and args.template == "table" and not args.no_board:
+                # Puzzle 专群：单卡 = 变动信号 + 三榜 Top10 + 各机制头部
+                items = [build_puzzle_daily_card(signals, base_url,
+                                                 footer_note=args.footer_note, icons=icons)]
+            else:
+                items = [build_card(
+                    signals, base_url, max_per_group=args.max_per_group,
+                    footer_note=args.footer_note, template=args.template,
+                    icons=icons, view=view,
+                )]
+            cards[view] = items
         return cards[view]
 
-    # 没有 Webhook（走应用机器人）时只发一张
+    # 没有 Webhook（走应用机器人）时只发一张（列表里的第一张）
     if not has_webhook:
-        card_for(args.view)
+        cards_for(args.view)
     else:
         for _url, _secret, view in targets:
-            card_for(view)
+            cards_for(view)
 
     png_path: Path | None = None
     if mode in ("image", "both"):
@@ -1801,6 +2131,10 @@ def main(argv: Iterable[str] | None = None) -> int:
             (out_dir / f"card-{tpl}-{stamp_date}.json").write_text(
                 json.dumps({"msg_type": "interactive", "card": preview},
                            ensure_ascii=False, indent=2), encoding="utf-8")
+        puzzle_card = build_puzzle_daily_card(signals, base_url)
+        (out_dir / f"card-puzzle-{stamp_date}.json").write_text(
+            json.dumps({"msg_type": "interactive", "card": puzzle_card}, ensure_ascii=False, indent=2),
+            encoding="utf-8")
         (out_dir / f"mention-{stamp_date}.txt").write_text(
             build_mention_text(signals), encoding="utf-8")
         log(f"[dry-run] 卡片 JSON 已写入 {out_dir}/card-table-*.json、card-digest-*.json"
@@ -1824,13 +2158,13 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     if mode in ("card", "both"):
         if has_webhook:
-            jobs = [(url, secret, {"msg_type": "interactive", "card": card_for(view)})
-                    for url, secret, view in targets]
+            jobs = [(url, secret, {"msg_type": "interactive", "card": card})
+                    for url, secret, view in targets for card in cards_for(view)]
             send_to_webhooks(jobs, "卡片")
             log(f"[4/4] 卡片已发出（{len(targets)} 个群："
                 + "、".join(sorted({view for _u, _s, view in targets})) + "）")
         else:
-            send_message(token, args.chat_id, "interactive", card_for(args.view))
+            send_message(token, args.chat_id, "interactive", cards_for(args.view)[0])
             log("[4/4] 卡片已通过应用机器人发出")
 
     if mode in ("image", "both") and png_path is not None:
