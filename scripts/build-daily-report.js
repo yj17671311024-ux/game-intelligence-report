@@ -1068,7 +1068,29 @@ function isCasualStrategyText(raw) {
   return /last war|last z|clash royale|tiles survive|duck survival|轻玩法|轻射击|卡牌 \/ 轻策略|tile \+ 生存|轻量生存/.test(raw);
 }
 
-function gameFamily(name, categoryShort = "") {
+// 商店官方分类 → 中文。用于「名字没命中任何玩法规则」的产品：
+// 原来按榜单兜底（Strategy → SLG / 4X / 生存策略、其它 → Physics / Logic Puzzle）会误判，
+// 这里改用 App Store / Google Play 的官方分类（如 Auto Drill: Galaxy → 策略 / 模拟）。
+const storeGenreCn = {
+  Strategy: "策略", Simulation: "模拟", Roleplaying: "角色扮演", "Role Playing": "角色扮演",
+  Action: "动作", Puzzle: "解谜", Casual: "休闲", Board: "棋盘", Card: "卡牌",
+  Word: "文字", Trivia: "问答", Adventure: "冒险", Arcade: "街机", Racing: "竞速",
+  Sports: "体育", Casino: "博彩", Music: "音乐", Education: "教育", Educational: "教育",
+  Entertainment: "娱乐", Family: "家庭", Kids: "儿童",
+};
+
+function familyFromStoreGenres(storeGenres, fallback) {
+  const list = [];
+  for (const raw of storeGenres || []) {
+    const name = String(raw || "").trim();
+    if (!name || name === "Games") continue;
+    const cn = storeGenreCn[name] || name;
+    if (!list.includes(cn)) list.push(cn);
+  }
+  return list.length ? list.slice(0, 2).join(" / ") : fallback;
+}
+
+function gameFamily(name, categoryShort = "", storeGenres = null) {
   const raw = rowText(name, categoryShort);
   if (/mystery dumpling|blind box|unbox|asmr/.test(raw)) return "Unbox / ASMR / 休闲模拟";
   if (/roblox|duck survival/.test(raw) && categoryShort.includes("Puzzle")) return "Cross-category / Free Chart";
@@ -1081,7 +1103,7 @@ function gameFamily(name, categoryShort = "") {
     if (isTowerDefenseText(raw)) return "重度塔防 / 策略塔防";
     if (isCasualStrategyText(raw)) return "休闲策略 / 轻 SLG 入口";
     if (/puzzles? & (survival|chaos)|puzzle \+ slg|puzzle/.test(raw)) return "Puzzle + Meta / SLG";
-    return "SLG / 4X / 生存策略";
+    return familyFromStoreGenres(storeGenres, "SLG / 4X / 生存策略");
   }
   if (/puzzles? & (survival|chaos)|empires & puzzles|puzzle rpg|puzzle \+ slg|slg/.test(raw)) return "Puzzle + Meta / SLG";
   if (/merge|cook|mansion|harbor|travel town|seaside|dragons|flambe|mystery town|tasty travels/.test(raw)) return "Merge / Story / Cook";
@@ -1097,7 +1119,7 @@ function gameFamily(name, categoryShort = "") {
   if (/block|tile|cube|woodoku|color block/.test(raw)) return "Tile / Block / Woodoku";
   if (/physics|logic|knock|pull|rescue|water|sand|rope/.test(raw)) return "Physics / Logic Puzzle";
   if (/match-3|candy|royal match|royal kingdom|toon blast|toy blast|fishdom|gardenscapes|homescapes|township/.test(raw)) return "Match-3 / Blast";
-  return "Physics / Logic Puzzle";
+  return familyFromStoreGenres(storeGenres, "Physics / Logic Puzzle");
 }
 
 function learningPoint(name, categoryShort) {
@@ -1804,7 +1826,12 @@ async function attachReleaseDates(data, previousRanks) {
   for (const snapshot of [...Object.values(previousRanks.__snapshots || {}), ...Object.values(currentSnapshots)]) {
     for (const row of snapshot.rows || []) {
       const identity = storeIdentity(row);
-      if (identity && row.release?.verified) cached.set(`${identity.platform}:${identity.id}`, row.release);
+      if (identity && row.release?.verified) {
+        cached.set(`${identity.platform}:${identity.id}`, {
+          release: row.release,
+          storeGenres: Array.isArray(row.storeGenres) && row.storeGenres.length ? row.storeGenres : null,
+        });
+      }
     }
   }
   const products = new Map();
@@ -1820,14 +1847,17 @@ async function attachReleaseDates(data, previousRanks) {
   await Promise.all(Array.from({ length: 5 }, async () => {
     while (next < pending.length) {
       const [key, { identity, rows }] = pending[next++];
-      let release = cached.get(key);
-      if (!release) {
+      const entry = cached.get(key);
+      let release = entry?.release;
+      let storeGenres = entry?.storeGenres || null;
+      if (!release || !storeGenres) {
         try {
-          let date, url;
+          let date, url, genres = null;
           if (identity.platform === "gp") {
             const app = await loadGooglePlayScraper().app({ appId: identity.id, country: "us", lang: "en", requestOptions: { timeout: { request: 12000 }, retry: { limit: 1 } } });
             date = calendarDate(app.released);
             url = app.url;
+            genres = Array.isArray(app.genres) && app.genres.length ? app.genres : (app.genre ? [app.genre] : null);
           } else {
             const response = await fetch(`https://itunes.apple.com/lookup?id=${identity.id}&country=us`, { signal: AbortSignal.timeout(12000) });
             if (!response.ok) throw new Error(`Apple HTTP ${response.status}`);
@@ -1835,15 +1865,32 @@ async function attachReleaseDates(data, previousRanks) {
             const app = json.results?.find((item) => String(item.trackId) === identity.id);
             date = calendarDate(app?.releaseDate);
             url = app?.trackViewUrl;
+            genres = Array.isArray(app?.genres) && app.genres.length ? app.genres : (app?.primaryGenreName ? [app.primaryGenreName] : null);
           }
           release = date && date <= reportDate && url ? { date, url, verified: true, checkedAt: new Date().toISOString() } : null;
+          if (genres && genres.length) storeGenres = genres;
+          cached.set(key, { release, storeGenres });
         } catch {
-          release = null;
+          release = release || null;
         }
       }
-      for (const row of rows) row.release = release;
+      for (const row of rows) {
+        row.release = release;
+        if (storeGenres && storeGenres.length) row.storeGenres = storeGenres;
+      }
     }
   }));
+  // 用商店官方分类回填「榜单默认玩法」（只影响 gameFamily 里走兜底分支的行；命中名字规则的行不变）
+  let recategorized = 0;
+  for (const row of allRows(data)) {
+    if (!Array.isArray(row.storeGenres) || !row.storeGenres.length) continue;
+    const nextFamily = gameFamily(row.name, row.categoryShort, row.storeGenres);
+    if (nextFamily !== row.family) {
+      row.family = nextFamily;
+      recategorized += 1;
+    }
+  }
+  if (recategorized) console.log(`Family recategorized by store genre: ${recategorized} rows`);
   const missing = allRows(data).filter((row) => !row.release?.verified);
   console.log(`Store release dates: ${products.size} identified apps; ${missing.length} chart rows without verified dates`);
 }
@@ -2377,7 +2424,7 @@ function puzzleFamilyCardsHtml(data) {
   }
 
   const familyCards = [...groups.entries()]
-    .filter(([, rows]) => rows.length)
+    .filter(([familyName, rows]) => rows.length && familyOrder.has(familyName))
     .sort((a, b) => (familyOrder.get(a[0]) ?? 99) - (familyOrder.get(b[0]) ?? 99))
     .map(([familyName, rows]) => {
       const def = familyDefs.find((item) => item.name === familyName);
@@ -3342,7 +3389,7 @@ async function main() {
   console.log(`prepared ${path.join(siteDir, "index.html")}`);
 }
 
-module.exports = { attachDeltas, signalFlags, priorityMovers, calendarDate, completeTop30, dailySignalsHtml, storeIdentity, incompleteCharts, officialFreshnessIssues, reportIsComplete };
+module.exports = { attachDeltas, signalFlags, priorityMovers, calendarDate, completeTop30, dailySignalsHtml, storeIdentity, incompleteCharts, officialFreshnessIssues, reportIsComplete, gameFamily, familyFromStoreGenres };
 
 if (require.main === module && process.argv[2] === "--check-report") {
   const file = process.argv[3];
