@@ -5,7 +5,12 @@ on:
     - cron: "30 1 * * *"   # UTC 01:30 = 北京时间 09:30（主）
     - cron: "0 2 * * *"    # 北京时间 10:00（兜底）
     - cron: "30 2 * * *"   # 北京时间 10:30（兜底）
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "忽略“今天已发过”检查，强制发送（测试用）"
+        type: boolean
+        default: false
 
 concurrency:
   group: daily-signal
@@ -29,6 +34,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            echo "today_sent=0" >> "$GITHUB_OUTPUT"
+            echo "手动强制发送，跳过去重检查"
+            exit 0
+          fi
           today=$(date -u +%Y-%m-%d)
           sent=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/daily-signal.yml/runs?per_page=50" \
@@ -51,8 +61,10 @@ jobs:
       - name: 推送今日结论（表格卡片 + 产品图标）
         if: steps.check.outputs.today_sent == '0'
         env:
-          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          # 一行一个群：webhook|签名密钥|视图（all / puzzle / male）
+          FEISHU_WEBHOOKS: |
+            ${{ secrets.FEISHU_WEBHOOK }}|${{ secrets.FEISHU_WEBHOOK_SECRET }}|all
+            ${{ secrets.FEISHU_WEBHOOK_2 }}|${{ secrets.FEISHU_WEBHOOK_SECRET_2 }}|puzzle
           FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
           FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
         run: python daily_signal_bot.py --mode card --template table --env-file ""
