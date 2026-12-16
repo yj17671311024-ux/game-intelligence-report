@@ -431,8 +431,12 @@ def _display_family(product) -> str:
 
 
 def _audience(product) -> str:
-    """按玩法族群判断产品属于 Puzzle/休闲 还是 男向/策略（用于分群发送）。"""
-    family = (getattr(product, "family", "") or "").strip()
+    """按玩法族群判断产品属于 Puzzle/休闲 还是 男向/策略（用于分群发送）。
+
+    用 _display_family：榜单默认玩法（SLG/4X/生存策略、Physics/Logic Puzzle）先换成商店分类再判断，
+    否则像 Silver Palace（商店分类：角色扮演，日报兜底成 Physics/Logic Puzzle）会被错分到 Puzzle 群。
+    """
+    family = (_display_family(product) or "").strip()
     if family.startswith("Puzzle"):
         return "puzzle"
     for keyword in ("SLG", "4X", "生存策略", "RPG", "角色收集", "放置", "Idle",
