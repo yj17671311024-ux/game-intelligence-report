@@ -77,12 +77,20 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
-def http_get_text(url: str, timeout: int = 30) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
-        charset = resp.headers.get_content_charset() or "utf-8"
-    return raw.decode(charset, errors="replace")
+def http_get_text(url: str, timeout: int = 30, attempts: int = 3) -> str:
+    last: Exception | None = None
+    for index in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+                charset = resp.headers.get_content_charset() or "utf-8"
+            return raw.decode(charset, errors="replace")
+        except Exception as exc:  # GitHub Pages 偶发 SSL 握手超时，重试
+            last = exc
+            time.sleep(1.0 * (index + 1))
+    assert last is not None
+    raise last
 
 
 def http_post_json(url: str, payload: dict, headers: dict | None = None, timeout: int = 30) -> dict:
@@ -158,7 +166,9 @@ class Product:
     store_url: str = ""          # 商店详情页（优先 Google Play）
     family: str = ""             # 玩法族群，例如 "Word / Sudoku / Brain"
     developer: str = ""
-    icon_url: str = ""           # 商店图标原图 URL
+    icon_url: str = ""           # 图标 URL（优先日报站点自带 assets）
+    icon_url_fallback: str = ""  # 备选图标 URL（快照里的商店图标）
+    store_genre: str = ""        # 商店官方分类（榜单默认玩法校准用）
 
 
 @dataclass
@@ -178,6 +188,8 @@ class InsightProduct:
     family: str = ""
     developer: str = ""
     icon_url: str = ""
+    icon_url_fallback: str = ""
+    store_genre: str = ""
 
 
 @dataclass
@@ -323,11 +335,146 @@ def _split_cn_span(text: str) -> tuple[str, str]:
     return t, ""
 
 
-def parse_signals(html_text: str) -> Signals:
+# 日报生成器 gameFamily() 的兜底值：名字没命中任何玩法规则时，按榜单直接填这两个默认值
+# （Strategy 榜 → SLG / 4X / 生存策略；其它榜 → Physics / Logic Puzzle）。
+# 这类产品实际玩法可能对不上，展示时改用商店官方分类（如「策略 / 模拟」）。
+_GENERIC_FAMILIES = {"SLG / 4X / 生存策略", "Physics / Logic Puzzle"}
+
+_GENRE_CN = {
+    "Strategy": "策略", "Simulation": "模拟", "Roleplaying": "角色扮演", "Role Playing": "角色扮演",
+    "Action": "动作", "Puzzle": "解谜", "Casual": "休闲", "Board": "棋盘", "Card": "卡牌",
+    "Word": "文字", "Trivia": "问答", "Adventure": "冒险", "Arcade": "街机", "Racing": "竞速",
+    "Sports": "体育", "Casino": "博彩", "Music": "音乐", "Education": "教育", "Educational": "教育",
+    "Entertainment": "娱乐", "Family": "家庭", "Kids": "儿童",
+}
+
+_GENRE_CACHE: dict[str, str] = {}
+_BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+               "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+
+
+def _genre_cn(names) -> str:
+    out: list[str] = []
+    for name in names or []:
+        name = (name or "").strip()
+        if not name or name == "Games":
+            continue
+        cn = _GENRE_CN.get(name, name)
+        if cn not in out:
+            out.append(cn)
+    return " / ".join(out[:2])
+
+
+def store_genre_label(product) -> str:
+    """查商店官方分类并转中文：iOS 用 iTunes lookup 的 genres，GP 用商店页的 category。"""
+    key = getattr(product, "store_url", "") or getattr(product, "name", "")
+    if key in _GENRE_CACHE:
+        return _GENRE_CACHE[key]
+    label = ""
+    store = getattr(product, "store_url", "") or ""
+    try:
+        if "apps.apple.com" in store:
+            m = re.search(r"/id(\d+)", store)
+            if m:
+                raw = _http_get_bytes(
+                    f"https://itunes.apple.com/lookup?id={m.group(1)}&country=us",
+                    attempts=2, timeout=12, user_agent=_BROWSER_UA)
+                results = json.loads(raw.decode("utf-8", "replace")).get("results") or []
+                if results:
+                    label = _genre_cn(results[0].get("genres") or [])
+        elif "play.google.com" in store:
+            m = re.search(r"[?&]id=([\w.]+)", store)
+            if m:
+                raw = _http_get_bytes(
+                    f"https://play.google.com/store/apps/details?id={m.group(1)}&hl=en&gl=US",
+                    attempts=2, timeout=15, user_agent=_BROWSER_UA).decode("utf-8", "replace")
+                mm = re.search(r'itemprop="genre"[^>]*>\s*<div[^>]*></div>\s*<span[^>]*>([^<]+)</span>', raw)
+                if not mm:
+                    mm = re.search(r'itemprop="genre".{0,500}?>([A-Za-z &]+)</span>', raw, re.S)
+                if mm:
+                    label = _genre_cn([mm.group(1)])
+    except Exception as exc:
+        log(f"[warn] 商店分类查询失败（保留日报玩法）{getattr(product, 'name', '')}：{exc}")
+    _GENRE_CACHE[key] = label
+    return label
+
+
+def enrich_store_genres(signals) -> int:
+    """给「榜单默认玩法」的产品补商店分类；返回成功校准的个数。"""
+    products: list = []
+    for group in signals.groups:
+        products.extend(group.products[:10])
+    if signals.tomorrow:
+        products.extend(signals.tomorrow.products[:5])
+    for card in signals.segments:
+        products.extend(card.products[:1])
+    seen: set[str] = set()
+    fixed = 0
+    for product in products:
+        if product.name in seen:
+            continue
+        seen.add(product.name)
+        if (product.family or "") in _GENERIC_FAMILIES:
+            label = store_genre_label(product)
+            product.store_genre = label
+            if label:
+                fixed += 1
+    return fixed
+
+
+def _display_family(product) -> str:
+    """卡片上展示的玩法：榜单默认玩法 → 商店分类（如「策略 / 模拟」），其余保持日报原值。"""
+    family = getattr(product, "family", "") or ""
+    if family in _GENERIC_FAMILIES:
+        return getattr(product, "store_genre", "") or family
+    return family or "—"
+
+
+def _audience(product) -> str:
+    """按玩法族群判断产品属于 Puzzle/休闲 还是 男向/策略（用于分群发送）。"""
+    family = (getattr(product, "family", "") or "").strip()
+    if family.startswith("Puzzle"):
+        return "puzzle"
+    for keyword in ("SLG", "4X", "生存策略", "RPG", "角色收集", "放置", "Idle",
+                    "重度塔防", "策略塔防", "男向"):
+        if keyword in family:
+            return "male"
+    for keyword in ("Puzzle", "Sort", "Jam", "Queue", "Tile", "Block", "Woodoku", "Merge",
+                    "Match", "Word", "Sudoku", "Jigsaw", "Card", "Mahjong", "Domino",
+                    "Hidden Object", "3D Match", "Hole", "Collect", "Clean-up", "Traffic",
+                    "Route", "Escape", "Screw", "Pin", "Hardware", "休闲"):
+        if keyword in family:
+            return "puzzle"
+    # 生成器用商店官方分类回填的玩法（如「策略 / 模拟」「解谜 / 动作」「角色扮演 / 策略」「休闲」）：
+    # 按第一个分类判断归属，避免这些产品在分群时被漏掉
+    first = re.split(r"\s*[/／]\s*", family)[0]
+    if any(k in first for k in ("策略", "角色扮演", "动作", "模拟", "射击", "战争",
+                                "竞技", "竞速", "体育", "博彩")):
+        return "male"
+    if any(k in first for k in ("解谜", "休闲", "棋盘", "卡牌", "文字", "问答", "拼图",
+                                "合并", "分类", "排序", "消除", "音乐", "教育", "家庭",
+                                "儿童", "娱乐", "冒险", "街机")):
+        return "puzzle"
+    return "all"  # 判断不了的只进全量群（如「待归类」）
+
+
+def parse_signals(html_text: str, base_url: str = "") -> Signals:
     from lxml import html as lxml_html
 
     doc = lxml_html.fromstring(html_text)
     store_index = _build_product_index(_extract_snapshot(html_text))
+    icon_map = _extract_icon_map(html_text)
+    icon_keys = sorted(icon_map, key=len, reverse=True)
+
+    def resolve_icon(name: str, fallback: str) -> tuple[str, str]:
+        """日报站点 assets 图标优先（同源稳定、和网页一致），商店图标做备选。"""
+        norm = " ".join((name or "").split())
+        key = next((k for k in icon_keys if k in norm), None)
+        image = (icon_map.get(key) or {}).get("image") if key else ""
+        if image:
+            url = urllib.parse.urljoin(base_url, image) if base_url else image
+            return url, fallback
+        return fallback, ""
 
     boxes = [n for n in doc.xpath("//section") if _cls(n, "daily-signals")]
     if not boxes:
@@ -393,12 +540,14 @@ def parse_signals(html_text: str) -> Signals:
                     break
 
             meta = _product_meta(name, store_index)
+            icon_url, icon_alt = resolve_icon(name, meta.get("icon", ""))
             products.append(Product(name=name, cn_name=cn_name, studio=studio,
                                     evidence=evidence, point=point,
                                     store_url=meta.get("url", ""),
                                     family=meta.get("family", ""),
                                     developer=meta.get("developer", ""),
-                                    icon_url=meta.get("icon", "")))
+                                    icon_url=icon_url,
+                                    icon_url_fallback=icon_alt))
 
         groups.append(Group(title=title, count=count, desc=desc, products=products))
 
@@ -444,11 +593,13 @@ def parse_signals(html_text: str) -> Signals:
                     if _cls(div, "mini-ranks"):
                         ranks = [t for t in (_text(s) for s in div.xpath("./span")) if t]
                 meta = _product_meta(name, store_index)
+                icon_url, icon_alt = resolve_icon(name, meta.get("icon", ""))
                 products.append(InsightProduct(name=name, cn_name=cn_name, ranks=ranks,
                                                store_url=meta.get("url", ""),
                                                family=meta.get("family", ""),
                                                developer=meta.get("developer", ""),
-                                               icon_url=meta.get("icon", "")))
+                                               icon_url=icon_url,
+                                               icon_url_fallback=icon_alt))
             cards.append(InsightCard(title=title, desc=desc, badge=badge, products=products))
 
     page_title = _text(doc.find(".//h1")) or _text(doc.find(".//title"))
@@ -780,9 +931,29 @@ def _icon_cell(icons: dict[str, str] | None, name: str) -> str:
     return f"![icon]({key})" if key else ""
 
 
+def _segment_rows(cards: list[InsightCard], icons, columns: list[dict],
+                  row_height: str) -> dict:
+    rows = []
+    for card in cards:
+        product = card.products[0]
+        row = {
+            "category": _md_escape(card.title),
+            "product": _product_cell(product.name, product.cn_name, product.store_url),
+            "rank": _primary_rank(product.ranks, card.badge) or "—",
+        }
+        if icons is not None:
+            row["icon"] = _icon_cell(icons, product.name)
+        rows.append(row)
+    return _feishu_table(columns, rows, row_height=row_height)
+
+
 def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
-                     icons: dict[str, str] | None = None) -> dict:
-    """表格版（卡片 JSON 2.0）：今日信号按分组排成表，品类头部拆 Puzzle / 男向两张表。
+                     icons: dict[str, str] | None = None, view: str = "all") -> dict:
+    """表格版卡片（卡片 JSON 2.0）。
+
+    view="all"    全量：今日信号 + 明日跟踪 + 全榜 + Puzzle/男向 品类表（主群）
+    view="puzzle" 只发 Puzzle / 休闲 相关内容（Puzzle 专群）
+    view="male"   只发男向 / 策略 相关内容
 
     icons: {产品名: 飞书 image_key}，传了就在表格第一列加图标。
     """
@@ -791,26 +962,34 @@ def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
     row_height = "auto" if icons else "low"
     product_columns = PRODUCT_COLUMNS_ICON if icons else PRODUCT_COLUMNS
     segment_columns = SEGMENT_COLUMNS_ICON if icons else SEGMENT_COLUMNS
+    filtered = view in ("puzzle", "male")
+
+    def keep(product) -> bool:
+        return (not filtered) or _audience(product) == view
+
+    groups: list[Group] = []
+    for group in signals.groups:
+        products = [p for p in group.products if keep(p)]
+        if products:
+            groups.append(Group(title=group.title, count=f"{len(products)} 款",
+                                desc=group.desc, products=products))
+    total = sum(len(g.products) for g in groups)
 
     elements: list[dict] = []
-    counts = " · ".join(
-        f"{g.title} {_count_num(g.count)}" for g in signals.groups if _count_num(g.count)
-    )
-    summary = f"**今日信号 {signals.total} 条**" + (f"｜{counts}" if counts else "")
+    counts = " · ".join(f"{g.title} {len(g.products)}" for g in groups)
+    label = {"puzzle": "Puzzle 侧信号", "male": "男向信号"}.get(view, "今日信号")
+    summary = f"**{label} {total} 条**" + (f"｜{counts}" if counts else "")
     sub = _sub_short(signals.sub)
     if sub:
         summary += f"\n<font color='grey'>{_md_escape(sub)}｜点产品名进商店</font>"
     elements.append(_md(summary))
 
-    # 1) 今日信号：每个分组一张表（20 条全在，不翻页）
-    for group in signals.groups:
-        if not group.products:
-            continue
+    for group in groups:
         rows = []
         for product in group.products[:10]:
             row = {
                 "product": _product_cell(product.name, product.cn_name, product.store_url),
-                "family": product.family or "—",
+                "family": _display_family(product),
                 "change": _compact_evidence(product.evidence) or "—",
             }
             if icons is not None:
@@ -819,52 +998,53 @@ def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
         elements.append(_md(f"**{group.title}**（{group.count}）"))
         elements.append(_feishu_table(product_columns, rows, row_height=row_height))
 
-    # 2) 明天继续跟踪（一行一个，省一张表）
     tomorrow = signals.tomorrow
-    if tomorrow and tomorrow.products:
+    tomorrow_products = [p for p in (tomorrow.products if tomorrow else []) if keep(p)]
+    if tomorrow_products:
         lines = ["**👀 明天继续跟踪**"]
-        for product in tomorrow.products[:5]:
+        for product in tomorrow_products[:5]:
             rank = _compact_rank(product.ranks)
             lines.append(f"· {_product_link(product.name, product.store_url)}"
-                         f"　<font color='grey'>{_md_escape(product.family or '')}</font>"
+                         f"　<font color='grey'>{_md_escape(_display_family(product))}</font>"
                          + (f"　{rank}" if rank else ""))
         elements.append(_md("\n".join(lines)))
 
-    # 3) 品类头部：全榜单独一行，Puzzle / 男向 各一张表
     segments = [c for c in signals.segments if c.products]
     buckets: dict[str, list[InsightCard]] = {"all": [], "puzzle": [], "male": []}
     for card in segments:
         buckets[_segment_of(card)].append(card)
 
-    if buckets["all"]:
-        card = buckets["all"][0]
-        product = card.products[0]
-        elements.append(_md(
-            f"**📊 全游戏免费总榜**　{_product_link(product.name, product.store_url)}"
-            f"　<font color='grey'>{_md_escape(product.family or '')}</font>"
-            f"　{_primary_rank(product.ranks, card.badge)}"
-        ))
-
-    for key, title in (("puzzle", "🧩 Puzzle / 休闲 品类头部"),
-                       ("male", "⚔️ 男向 / 策略 品类头部")):
-        cards = buckets[key]
-        if not cards:
-            continue
-        rows = []
+    def radar_line(cards: list[InsightCard]) -> str:
+        parts: list[str] = []
         for card in cards:
-            product = card.products[0]
-            row = {
-                "category": _md_escape(card.title),
-                "product": _product_cell(product.name, product.cn_name, product.store_url),
-                "rank": _primary_rank(product.ranks, card.badge) or "—",
-            }
-            if icons is not None:
-                row["icon"] = _icon_cell(icons, product.name)
-            rows.append(row)
-        elements.append(_md(f"**{title}**"))
-        elements.append(_feishu_table(segment_columns, rows, row_height=row_height))
+            for product in card.products:
+                if not keep(product):
+                    continue
+                rank = _primary_rank(product.ranks, card.badge)
+                parts.append(f"{_product_link(product.name, product.store_url)}"
+                             f"<font color='grey'> {_md_escape(_display_family(product))}</font>"
+                             + (f" {rank}" if rank else ""))
+        return ("**📊 全游戏免费总榜**　" + "｜".join(parts[:3])) if parts else ""
 
-    # 4) 底部：链接 + 提醒 + 按钮
+    line = radar_line(buckets["all"])
+    if line:
+        elements.append(_md(line))
+
+    if filtered:
+        cards = buckets[view]
+        if cards:
+            title = "🧩 Puzzle / 休闲 品类头部" if view == "puzzle" else "⚔️ 男向 / 策略 品类头部"
+            elements.append(_md(f"**{title}**"))
+            elements.append(_segment_rows(cards, icons, segment_columns, row_height))
+    else:
+        for key, title in (("puzzle", "🧩 Puzzle / 休闲 品类头部"),
+                           ("male", "⚔️ 男向 / 策略 品类头部")):
+            cards = buckets[key]
+            if not cards:
+                continue
+            elements.append(_md(f"**{title}**"))
+            elements.append(_segment_rows(cards, icons, segment_columns, row_height))
+
     elements.append(_md(
         f"<font color='grey'>📄 [打开完整日报（今日结论）]({report_url}#summary)　🕘 生成于 {stamp}</font>"
     ))
@@ -877,22 +1057,26 @@ def build_table_card(signals: Signals, report_url: str, footer_note: str = "",
         "behaviors": [{"type": "open_url", "default_url": f"{report_url}#summary"}],
     })
 
+    header_title = {
+        "puzzle": f"🧩 Puzzle 情报日报 · {date_label}",
+        "male": f"⚔️ 男向 情报日报 · {date_label}",
+    }.get(view, f"🎮 游戏情报日报 · {date_label}｜今日结论")
+    template = {"puzzle": "turquoise", "male": "orange"}.get(view, "blue")
     return {
         "schema": "2.0",
         "config": {"width_mode": "fill"},
-        "header": {
-            "template": "blue",
-            "title": {"tag": "plain_text", "content": f"🎮 游戏情报日报 · {date_label}｜今日结论"},
-        },
+        "header": {"template": template,
+                   "title": {"tag": "plain_text", "content": header_title}},
         "body": {"elements": elements},
     }
 
 
 def build_card(signals: Signals, report_url: str, max_per_group: int = 3,
                footer_note: str = "", template: str = "table",
-               icons: dict[str, str] | None = None) -> dict:
+               icons: dict[str, str] | None = None, view: str = "all") -> dict:
     if template == "table":
-        return build_table_card(signals, report_url, footer_note=footer_note, icons=icons)
+        return build_table_card(signals, report_url, footer_note=footer_note,
+                                icons=icons, view=view)
     builder = build_brief_card if template == "brief" else build_digest_card
     return builder(signals, report_url, max_per_group=max_per_group, footer_note=footer_note)
 
@@ -949,11 +1133,80 @@ def send_webhook(webhook: str, body: dict, secret: str = "") -> dict:
     return resp
 
 
-def get_tenant_token(app_id: str, app_secret: str) -> str:
-    resp = http_post_json(
-        f"{FEISHU_BASE}/auth/v3/tenant_access_token/internal",
-        {"app_id": app_id, "app_secret": app_secret},
-    )
+def _mask_url(url: str) -> str:
+    tail = url.rstrip("/").split("/")[-1]
+    return f"…{tail[-6:]}" if tail else url
+
+
+def resolve_webhook_targets(args) -> list[tuple[str, str, str]]:
+    """解析要发到哪些群。
+
+    FEISHU_WEBHOOKS 一行一个群，格式 `webhook|签名密钥|视图`；视图可选，默认 all：
+      all    = 全量（今日信号 + 明日跟踪 + 全榜 + Puzzle/男向 品类表）
+      puzzle = 只发 Puzzle / 休闲
+      male   = 只发男向 / 策略
+    没配 FEISHU_WEBHOOKS 时退回单个 --webhook / FEISHU_WEBHOOK（视图用 --view）。
+    """
+    raw = os.environ.get("FEISHU_WEBHOOKS", "")
+    targets: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        url = parts[0] if parts else ""
+        secret = parts[1] if len(parts) > 1 else ""
+        view = parts[2] if len(parts) > 2 and parts[2] else "all"
+        if view not in ("all", "puzzle", "male"):
+            view = "all"
+        if not url.startswith("http") or url in seen:
+            continue
+        seen.add(url)
+        targets.append((url, secret or args.webhook_secret, view))
+    if not targets and args.webhook:
+        targets.append((args.webhook, args.webhook_secret, args.view))
+    return targets
+
+
+def send_to_webhooks(jobs: list[tuple[str, str, dict]], label: str = "卡片") -> None:
+    """jobs: [(webhook, secret, body)]；单个群最多重试 3 次，全失败才报错。"""
+    failures: list[tuple[str, Exception]] = []
+    for url, secret, body in jobs:
+        error: Exception | None = None
+        for attempt in range(3):
+            try:
+                send_webhook(url, body, secret)
+                error = None
+                break
+            except Exception as exc:  # 网络抖动 / 飞书限流
+                error = exc
+                time.sleep(1.2 * (attempt + 1))
+        if error is not None:
+            failures.append((url, error))
+            log(f"[warn] {label}发送失败 {_mask_url(url)}：{error}")
+        else:
+            log(f"      {label}已发送 → {_mask_url(url)}")
+    if failures:
+        raise RuntimeError(f"{len(failures)}/{len(jobs)} 个群{label}发送失败")
+
+
+def get_tenant_token(app_id: str, app_secret: str, attempts: int = 3) -> str:
+    last: Exception | None = None
+    resp: dict = {}
+    for index in range(attempts):
+        try:
+            resp = http_post_json(
+                f"{FEISHU_BASE}/auth/v3/tenant_access_token/internal",
+                {"app_id": app_id, "app_secret": app_secret},
+            )
+            last = None
+            break
+        except Exception as exc:
+            last = exc
+            time.sleep(1.0 * (index + 1))
+    if last is not None:
+        raise last
     if resp.get("code") != 0:
         raise RuntimeError(f"获取 tenant_access_token 失败：{json.dumps(resp, ensure_ascii=False)}")
     return resp["tenant_access_token"]
@@ -972,12 +1225,13 @@ def upload_image(token: str, png_path: Path) -> str:
     return resp["data"]["image_key"]
 
 
-def _http_get_bytes(url: str, attempts: int = 3, timeout: int = 20) -> bytes:
+def _http_get_bytes(url: str, attempts: int = 3, timeout: int = 20,
+                    user_agent: str = UA) -> bytes:
     """带重试的下载：图标 CDN 偶发 SSL EOF / 连接被关，重试一次基本就好。"""
     last: Exception | None = None
     for index in range(attempts):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers={"User-Agent": user_agent})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except Exception as exc:
@@ -1045,12 +1299,13 @@ def product_icon_image(product) -> "Image.Image":
     """取产品图标：商店图标 → iOS 用 iTunes 补 → 首字母色块兜底。"""
     from PIL import Image
 
-    url = getattr(product, "icon_url", "") or ""
-    if url:
+    for url in (getattr(product, "icon_url", "") or "", getattr(product, "icon_url_fallback", "") or ""):
+        if not url:
+            continue
         try:
-            return Image.open(io.BytesIO(_http_get_bytes(url))).convert("RGB")
+            return Image.open(io.BytesIO(_http_get_bytes(url, attempts=2, timeout=12))).convert("RGB")
         except Exception as exc:
-            log(f"[warn] 图标下载失败，改用 App Store/首字母兜底 {getattr(product, 'name', '')}：{exc}")
+            log(f"[warn] 图标下载失败（{url[:48]}…），换下一个来源 {getattr(product, 'name', '')}：{exc}")
     raw = _app_store_icon_bytes(getattr(product, "store_url", "") or "")
     if raw:
         try:
@@ -1397,12 +1652,16 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--app-id", default=os.environ.get("FEISHU_APP_ID", ""))
     parser.add_argument("--app-secret", default=os.environ.get("FEISHU_APP_SECRET", ""))
     parser.add_argument("--chat-id", default=os.environ.get("FEISHU_CHAT_ID", ""))
+    parser.add_argument("--no-genre-fix", action="store_true",
+                        help="不校准「榜单默认玩法」（默认会用商店分类替换 SLG/4X/生存策略、Physics/Logic Puzzle 这两个兜底值）")
     parser.add_argument("--no-icons", action="store_true",
                         help="表格里不加产品图标（默认配了自建应用就会加；图标需先上传拿 image_key）")
     parser.add_argument("--max-per-group", type=int, default=3,
                         help="卡片里每组最多列几款（截图不受限制），0 表示不截断")
     parser.add_argument("--template", choices=["table", "digest", "brief"], default="table",
                         help="table=表格版（默认，卡片 JSON 2.0）；digest=完整版图文卡片；brief=只列今日信号")
+    parser.add_argument("--view", choices=["all", "puzzle", "male"], default="all",
+                        help="单群发送时的视图：all=全量（默认）、puzzle=只发 Puzzle/休闲、male=只发男向/策略")
     parser.add_argument("--mention-all", action="store_true",
                         help="卡片前先发一条 @所有人 的纯文本提醒（默认不发，避免每天 @ 全员）")
     parser.add_argument("--footer-note", default=os.environ.get("FOOTER_NOTE", ""),
@@ -1433,7 +1692,7 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     log(f"[1/4] 抓取日报：{args.url}")
     html_text = http_get_text(args.url)
-    signals = parse_signals(html_text)
+    signals = parse_signals(html_text, base_url=args.url.rstrip("/") + "/")
     log(f"      「{signals.heading}」{len(signals.groups)} 组 / {signals.total} 款产品（{signals.page_date}）")
     for group in signals.groups:
         log(f"      · {group.title} {group.count or ''} → {len(group.products)} 款")
@@ -1444,6 +1703,13 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     base_url = args.url.rstrip("/") + "/"
 
+    # 目标群：FEISHU_WEBHOOKS 一行一个群，可带视图：webhook|secret|puzzle
+    targets = resolve_webhook_targets(args)
+    has_webhook = bool(targets)
+    if targets:
+        desc = "、".join(f"{_mask_url(u)}({v})" for u, _s, v in targets)
+        log(f"      目标群：{len(targets)} 个 → {desc}")
+
     # 凭证需求：截图 / 应用机器人发送 / 图标上传都需要自建应用；应用发送和截图消息还需要 chat_id
     has_app = bool(args.app_id and args.app_secret)
     icons_wanted = args.template == "table" and has_app and not args.no_icons
@@ -1451,7 +1717,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         log("[warn] 没配自建应用凭证，表格不带图标（--no-icons 也没关系，发消息仍走 Webhook）")
     mode = args.mode
     if mode in ("image", "both") and not (has_app and args.chat_id):
-        if args.webhook and mode == "both":
+        if has_webhook and mode == "both":
             log("[warn] 没有自建应用凭证/chat_id，自定义机器人不能发图片 → 本次只发卡片")
             mode = "card"
         elif not args.dry_run:
@@ -1461,7 +1727,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             )
 
     token = ""
-    token_needed = bool(icons_wanted or mode in ("image", "both") or not args.webhook)
+    token_needed = bool(icons_wanted or mode in ("image", "both") or not has_webhook)
     if token_needed and not args.dry_run:
         if not has_app:
             raise SystemExit("缺少自建应用凭证：请设置 FEISHU_APP_ID / FEISHU_APP_SECRET（或 --app-id/--app-secret）")
@@ -1469,6 +1735,12 @@ def main(argv: Iterable[str] | None = None) -> int:
             raise SystemExit("缺少目标群 chat_id：请设置 FEISHU_CHAT_ID（或 --chat-id），可用 --list-chats 查询")
         token = get_tenant_token(args.app_id, args.app_secret)
         log("[3/4] 已获取 tenant_access_token")
+
+    # 玩法校准：日报对没收录进玩法库的产品会填榜单默认玩法，这里用商店分类替换，避免误导
+    if not args.no_genre_fix and not args.dry_run:
+        fixed = enrich_store_genres(signals)
+        if fixed:
+            log(f"      玩法校准：{fixed} 个产品原为榜单默认玩法，已改用商店分类")
 
     # 图标：先上传（飞书卡片里的图片必须是 image_key）
     icons: dict[str, str] | None = None
@@ -1486,8 +1758,23 @@ def main(argv: Iterable[str] | None = None) -> int:
             icons = upload_icon_images(token, products, out_dir / ".icons")
             log(f"      已上传 {len(icons)} 个产品图标")
 
-    card = build_card(signals, base_url, max_per_group=args.max_per_group,
-                      footer_note=args.footer_note, template=args.template, icons=icons)
+    cards: dict[str, dict] = {}
+
+    def card_for(view: str) -> dict:
+        if view not in cards:
+            cards[view] = build_card(
+                signals, base_url, max_per_group=args.max_per_group,
+                footer_note=args.footer_note, template=args.template,
+                icons=icons, view=view,
+            )
+        return cards[view]
+
+    # 没有 Webhook（走应用机器人）时只发一张
+    if not has_webhook:
+        card_for(args.view)
+    else:
+        for _url, _secret, view in targets:
+            card_for(view)
 
     png_path: Path | None = None
     if mode in ("image", "both"):
@@ -1521,9 +1808,10 @@ def main(argv: Iterable[str] | None = None) -> int:
     if args.mention_all and mode in ("card", "both"):
         mention = build_mention_text(signals)
         try:
-            if args.webhook:
-                send_webhook(args.webhook, {"msg_type": "text", "content": {"text": mention}},
-                             args.webhook_secret)
+            if has_webhook:
+                send_to_webhooks(
+                    [(url, secret, {"msg_type": "text", "content": {"text": mention}})
+                     for url, secret, _view in targets], "提醒")
             else:
                 send_message(token, args.chat_id, "text", {"text": mention})
             log("      @所有人 提醒已发送")
@@ -1531,11 +1819,14 @@ def main(argv: Iterable[str] | None = None) -> int:
             log(f"[warn] @提醒发送失败（继续发卡片）：{exc}")
 
     if mode in ("card", "both"):
-        if args.webhook:
-            send_webhook(args.webhook, {"msg_type": "interactive", "card": card}, args.webhook_secret)
-            log("[4/4] 卡片已通过自定义机器人 Webhook 发出")
+        if has_webhook:
+            jobs = [(url, secret, {"msg_type": "interactive", "card": card_for(view)})
+                    for url, secret, view in targets]
+            send_to_webhooks(jobs, "卡片")
+            log(f"[4/4] 卡片已发出（{len(targets)} 个群："
+                + "、".join(sorted({view for _u, _s, view in targets})) + "）")
         else:
-            send_message(token, args.chat_id, "interactive", card)
+            send_message(token, args.chat_id, "interactive", card_for(args.view))
             log("[4/4] 卡片已通过应用机器人发出")
 
     if mode in ("image", "both") and png_path is not None:
