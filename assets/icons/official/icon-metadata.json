@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-13T16:39:47.714Z",
-  "total": 550,
-  "found": 546,
+  "preparedAt": "2026-12-16T02:44:06.685Z",
+  "total": 551,
+  "found": 547,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -6493,6 +6493,18 @@
       "score": 142,
       "query": "WWE Champions",
       "bytes": 115378
+    },
+    {
+      "name": "WWE Champions: Pro Wrestling",
+      "found": true,
+      "initial": "WC",
+      "image": "assets/icons/official/wwe-champions-pro-wrestling.jpg",
+      "matchedName": "WWE Champions: Pro Wrestling",
+      "artistName": "Scopely",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.scopely.whiplash",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 57648
     },
     {
       "name": "X-Clash: Survival Challenge",
