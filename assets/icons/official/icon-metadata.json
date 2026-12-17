@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-16T23:35:53.717Z",
-  "total": 553,
-  "found": 549,
+  "preparedAt": "2026-12-17T23:35:43.819Z",
+  "total": 554,
+  "found": 550,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -5615,6 +5615,18 @@
       "initial": "TH",
       "image": "assets/icons/official/tidy-house-find-objects.jpg",
       "matchedName": "Tidy House: Find Objects",
+      "artistName": "Shycheese",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=find.tidy.house.sort.puzzle.game",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 556176
+    },
+    {
+      "name": "Tidy House: Room Sort Puzzle",
+      "found": true,
+      "initial": "TH",
+      "image": "assets/icons/official/tidy-house-room-sort-puzzle.jpg",
+      "matchedName": "Tidy House: Room Sort Puzzle",
       "artistName": "Shycheese",
       "sourceUrl": "https://play.google.com/store/apps/details?id=find.tidy.house.sort.puzzle.game",
       "source": "AppBrain Google Play icon",
