@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-17T23:35:43.819Z",
-  "total": 554,
-  "found": 550,
+  "preparedAt": "2026-12-18T23:35:52.545Z",
+  "total": 557,
+  "found": 553,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -381,6 +381,18 @@
       "score": 298,
       "query": "Ball Sort Puzzle - Color Games",
       "bytes": 41839
+    },
+    {
+      "name": "Base Demolish",
+      "found": true,
+      "initial": "BD",
+      "image": "assets/icons/official/base-demolish.jpg",
+      "matchedName": "Base Demolish",
+      "artistName": "VOODOO",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.puffer.basedemolish",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 464143
     },
     {
       "name": "BLEACH Mirrors High",
@@ -3181,6 +3193,18 @@
       "bytes": 6810
     },
     {
+      "name": "Light Wars AR: Laser Tag Party",
+      "found": true,
+      "initial": "LW",
+      "image": "assets/icons/official/light-wars-ar-laser-tag-party.jpg",
+      "matchedName": "Light Wars AR: Laser Tag Party",
+      "artistName": "Sunbird Creative Labs LLC",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.lasertag.lightwars",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 300682
+    },
+    {
       "name": "Limbus Company",
       "found": true,
       "initial": "LC",
@@ -5092,6 +5116,19 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 7524
+    },
+    {
+      "name": "Skyblade: Idle Immortal",
+      "found": true,
+      "initial": "SI",
+      "image": "assets/icons/official/skyblade-idle-immortal.jpg",
+      "matchedName": "Skyblade: Idle Immortal",
+      "artistName": "Boltray Games",
+      "sourceUrl": "https://apps.apple.com/us/app/skyblade-idle-immortal/id6761033889?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 274,
+      "query": "Skyblade: Idle Immortal",
+      "bytes": 110323
     },
     {
       "name": "Sled Surfers",
