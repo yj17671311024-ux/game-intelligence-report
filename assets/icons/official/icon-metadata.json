@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-18T23:35:52.545Z",
-  "total": 557,
-  "found": 553,
+  "preparedAt": "2026-12-19T23:36:05.855Z",
+  "total": 559,
+  "found": 555,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -1216,6 +1216,18 @@
       "score": 154,
       "query": "Color Fill 3D",
       "bytes": 54364
+    },
+    {
+      "name": "Color Slide - Hexa Puzzle",
+      "found": true,
+      "initial": "CS",
+      "image": "assets/icons/official/color-slide-hexa-puzzle.jpg",
+      "matchedName": "Color Slide - Hexa Puzzle",
+      "artistName": "SayGames Ltd",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.awesome.puzzlehexasort",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 284118
     },
     {
       "name": "Colorever: Gem Art Puzzle",
@@ -5705,6 +5717,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 497835
+    },
+    {
+      "name": "Tile Chime: Mahjong Time",
+      "found": true,
+      "initial": "TC",
+      "image": "assets/icons/official/tile-chime-mahjong-time.jpg",
+      "matchedName": "Tile Chime: Mahjong Time",
+      "artistName": "NETWORK WARAOS",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.tilechime.mahjongtime",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 344336
     },
     {
       "name": "Tile Explorer",
