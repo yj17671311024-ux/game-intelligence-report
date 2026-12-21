@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-21T00:15:48.421Z",
-  "total": 560,
-  "found": 556,
+  "preparedAt": "2026-12-21T23:35:48.324Z",
+  "total": 562,
+  "found": 558,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -5167,6 +5167,18 @@
       "bytes": 461656
     },
     {
+      "name": "Slice Away! - Physics Puzzle",
+      "found": true,
+      "initial": "SA",
+      "image": "assets/icons/official/slice-away-physics-puzzle.jpg",
+      "matchedName": "Slice Away! - Physics Puzzle",
+      "artistName": "Pickcel Games",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.pg.slice",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 329887
+    },
+    {
       "name": "Slow Mo Strike: Knives in Time",
       "found": true,
       "initial": "SM",
@@ -6734,6 +6746,18 @@
       "score": 154,
       "query": "Zenless Zone Zero",
       "bytes": 62442
+    },
+    {
+      "name": "Zombusters",
+      "found": true,
+      "initial": "Z",
+      "image": "assets/icons/official/zombusters.jpg",
+      "matchedName": "Zombusters",
+      "artistName": "voilà!",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.lexenzolab.vs",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 324868
     },
     {
       "name": "Zoodoku",
