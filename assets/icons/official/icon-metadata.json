@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-19T23:36:05.855Z",
-  "total": 559,
-  "found": 555,
+  "preparedAt": "2026-12-21T00:15:48.421Z",
+  "total": 560,
+  "found": 556,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -242,6 +242,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 286796
+    },
+    {
+      "name": "Animal Makeover: ASMR Cleaning",
+      "found": true,
+      "initial": "AM",
+      "image": "assets/icons/official/animal-makeover-asmr-cleaning.jpg",
+      "matchedName": "Animal Makeover: ASMR Cleaning",
+      "artistName": "CAT Studio",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.animal.makeover.asmr.cleaning.pet",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 657925
     },
     {
       "name": "ARES: THE IRON VANGUARD",
