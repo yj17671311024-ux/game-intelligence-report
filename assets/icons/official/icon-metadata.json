@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-21T23:35:48.324Z",
-  "total": 562,
-  "found": 558,
+  "preparedAt": "2026-12-23T23:35:50.933Z",
+  "total": 563,
+  "found": 559,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -4920,6 +4920,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 213378
+    },
+    {
+      "name": "Sand Tap!",
+      "found": true,
+      "initial": "ST",
+      "image": "assets/icons/official/sand-tap.jpg",
+      "matchedName": "Sand Tap!",
+      "artistName": "Brave Labs",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=puzzle.sand.art.drop",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 557162
     },
     {
       "name": "Sandy Bus: Masterpiece",
