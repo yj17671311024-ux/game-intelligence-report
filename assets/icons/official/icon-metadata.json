@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-23T23:35:50.933Z",
-  "total": 563,
-  "found": 559,
+  "preparedAt": "2026-12-24T23:35:50.728Z",
+  "total": 565,
+  "found": 561,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -4003,6 +4003,18 @@
       "bytes": 588415
     },
     {
+      "name": "Mystery Scoop: DIY Lucky Order",
+      "found": true,
+      "initial": "MS",
+      "image": "assets/icons/official/mystery-scoop-diy-lucky-order.jpg",
+      "matchedName": "Mystery Scoop: DIY Lucky Order",
+      "artistName": "ABI GAME",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.cooperative.misteryscoop",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 315432
+    },
+    {
       "name": "Mystery Town",
       "found": true,
       "initial": "MT",
@@ -4702,6 +4714,18 @@
       "score": 274,
       "query": "RF ONLINE NEXT",
       "bytes": 68914
+    },
+    {
+      "name": "Rhythm Tiles: Pop Songs",
+      "found": true,
+      "initial": "RT",
+      "image": "assets/icons/official/rhythm-tiles-pop-songs.jpg",
+      "matchedName": "Rhythm Tiles: Pop Songs",
+      "artistName": "Agile Lion Games",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.piano.music.rhythm.tiles.games",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 222486
     },
     {
       "name": "Rise of Castles: Fire and War",
