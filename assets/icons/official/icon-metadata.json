@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-24T23:35:50.728Z",
-  "total": 565,
-  "found": 561,
+  "preparedAt": "2026-12-25T23:35:50.984Z",
+  "total": 568,
+  "found": 564,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -831,6 +831,18 @@
       "score": 274,
       "query": "Bus Traffic Fever",
       "bytes": 60682
+    },
+    {
+      "name": "Bushi Fight",
+      "found": true,
+      "initial": "BF",
+      "image": "assets/icons/official/bushi-fight.jpg",
+      "matchedName": "Bushi Fight",
+      "artistName": "KAYAC Inc.",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.Kayac.BushiFight",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 56376
     },
     {
       "name": "Business World: Poor to Rich",
@@ -3858,6 +3870,18 @@
       "bytes": 57371
     },
     {
+      "name": "Mind Flip: Plot Twist IQ",
+      "found": true,
+      "initial": "MF",
+      "image": "assets/icons/official/mind-flip-plot-twist-iq.jpg",
+      "matchedName": "Mind Flip: Plot Twist IQ",
+      "artistName": "Amobear Game Global",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.trickylab2.mindflip.puzzle",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 472628
+    },
+    {
       "name": "Mini Challenges: Calm Games",
       "found": true,
       "initial": "MC",
@@ -5753,6 +5777,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 409367
+    },
+    {
+      "name": "Tidy UP: Find & Sort",
+      "found": true,
+      "initial": "TU",
+      "image": "assets/icons/official/tidy-up-find-and-sort.jpg",
+      "matchedName": "Tidy UP: Find & Sort",
+      "artistName": "Art Coloring Group",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.tidy.up.find.sort.puzzle.free.games",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 396457
     },
     {
       "name": "Tiki Smash!",
