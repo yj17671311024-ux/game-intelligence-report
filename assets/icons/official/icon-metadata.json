@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-25T23:35:50.984Z",
-  "total": 568,
-  "found": 564,
+  "preparedAt": "2026-12-26T23:35:57.336Z",
+  "total": 571,
+  "found": 567,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -369,6 +369,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 387444
+    },
+    {
+      "name": "Avatar World",
+      "found": true,
+      "initial": "AW",
+      "image": "assets/icons/official/avatar-world.jpg",
+      "matchedName": "Avatar World ®",
+      "artistName": "Pazu Games",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.pazugames.avatarworld",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 259151
     },
     {
       "name": "Avatar: Realms Collide",
@@ -3870,6 +3882,18 @@
       "bytes": 57371
     },
     {
+      "name": "Meta Horizon",
+      "found": true,
+      "initial": "MH",
+      "image": "assets/icons/official/meta-horizon.jpg",
+      "matchedName": "Meta Horizon",
+      "artistName": "Meta Platforms Inc",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.oculus.twilight",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 8458
+    },
+    {
       "name": "Mind Flip: Plot Twist IQ",
       "found": true,
       "initial": "MF",
@@ -4365,6 +4389,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 511985
+    },
+    {
+      "name": "PBS KIDS Games",
+      "found": true,
+      "initial": "PK",
+      "image": "assets/icons/official/pbs-kids-games.jpg",
+      "matchedName": "PBS KIDS Games",
+      "artistName": "PBS KIDS",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=org.pbskids.gamesapp",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 27444
     },
     {
       "name": "Petit Planet",
