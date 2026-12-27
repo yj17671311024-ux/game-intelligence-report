@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-26T23:35:57.336Z",
-  "total": 571,
-  "found": 567,
+  "preparedAt": "2026-12-27T23:36:00.218Z",
+  "total": 572,
+  "found": 568,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -4822,6 +4822,18 @@
       "score": 274,
       "query": "Rise of Kingdoms",
       "bytes": 40739
+    },
+    {
+      "name": "Roadside Empire: Idle Tycoon",
+      "found": true,
+      "initial": "RE",
+      "image": "assets/icons/official/roadside-empire-idle-tycoon.jpg",
+      "matchedName": "Roadside Empire: Idle Tycoon",
+      "artistName": "Highcore Labs LLC",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.hybridparking.game",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 313778
     },
     {
       "name": "Roblox",
