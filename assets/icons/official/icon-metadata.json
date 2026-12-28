@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-27T23:36:00.218Z",
-  "total": 572,
-  "found": 568,
+  "preparedAt": "2026-12-28T23:35:52.303Z",
+  "total": 573,
+  "found": 569,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -2697,6 +2697,18 @@
       "score": 286,
       "query": "Hotel Legacy: Merge Game",
       "bytes": 57317
+    },
+    {
+      "name": "I Am Cat: Vacation",
+      "found": true,
+      "initial": "AC",
+      "image": "assets/icons/official/i-am-cat-vacation.jpg",
+      "matchedName": "I Am Cat: Vacation",
+      "artistName": "Estoty",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.NewFolderGames.IAmCatVacation",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 608210
     },
     {
       "name": "Idle Cat Gunner: Shooter RPG",
