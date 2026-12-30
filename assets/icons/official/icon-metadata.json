@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-29T23:35:50.059Z",
-  "total": 575,
-  "found": 571,
+  "preparedAt": "2026-12-30T23:35:57.520Z",
+  "total": 577,
+  "found": 573,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -254,6 +254,18 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 657925
+    },
+    {
+      "name": "Aquapark.io",
+      "found": true,
+      "initial": "AI",
+      "image": "assets/icons/official/aquapark-io.jpg",
+      "matchedName": "Aquapark.io",
+      "artistName": "VOODOO",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.cassette.aquapark",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 514540
     },
     {
       "name": "ARES: THE IRON VANGUARD",
@@ -6548,6 +6560,19 @@
       "source": "AppBrain Google Play icon",
       "score": 100,
       "bytes": 2371
+    },
+    {
+      "name": "Wolf War",
+      "found": true,
+      "initial": "WW",
+      "image": "assets/icons/official/wolf-war.jpg",
+      "matchedName": "Wolf War",
+      "artistName": "成都新奇互娱科技有限公司",
+      "sourceUrl": "https://apps.apple.com/us/app/wolf-war/id6793051132?uo=4",
+      "source": "Apple iTunes Search API",
+      "score": 262,
+      "query": "Wolf War",
+      "bytes": 61034
     },
     {
       "name": "Wood Screw Puzzle",
