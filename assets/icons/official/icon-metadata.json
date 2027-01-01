@@ -1,7 +1,7 @@
 {
-  "preparedAt": "2026-12-30T23:35:57.520Z",
-  "total": 577,
-  "found": 573,
+  "preparedAt": "2027-01-01T23:35:54.067Z",
+  "total": 578,
+  "found": 574,
   "metadata": [
     {
       "name": "17-0 Football Manager",
@@ -5077,6 +5077,18 @@
       "score": 274,
       "query": "Save the Girl",
       "bytes": 57909
+    },
+    {
+      "name": "Say Games",
+      "found": true,
+      "initial": "SG",
+      "image": "assets/icons/official/say-games.jpg",
+      "matchedName": "Say Games",
+      "artistName": "SayGames Ltd",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.say.games",
+      "source": "AppBrain Google Play icon",
+      "score": 100,
+      "bytes": 65357
     },
     {
       "name": "Scavenger Hunt",
